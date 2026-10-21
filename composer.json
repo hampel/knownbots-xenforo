@@ -1,12 +1,17 @@
 {
-	"license": "MIT",
-	"require-dev": {
-		"hampel/xenforo-test-framework": "^5.25",
-		"phpunit/phpunit": "^12.0"
-	},
+    "license": "MIT",
+    "require-dev": {
+        "hampel/xenforo-test-framework": "^5.25",
+        "phpunit/phpunit": "^12.0",
+        "hampel/xenforo-phpstan": "^0.1"
+    },
     "autoload-dev": {
         "psr-4": {
             "Tests\\": "tests/"
         }
+    },
+    "scripts": {
+        "analyse": "phpstan analyse",
+        "generate": "xenforo-phpstan generate"
     }
 }

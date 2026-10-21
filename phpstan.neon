@@ -1,0 +1,32 @@
+includes:
+    - vendor/hampel/xenforo-phpstan/extension.neon
+    - vendor/hampel/xenforo-phpstan/crates.neon
+
+parameters:
+    level: 2
+
+    paths:
+        - .
+
+    excludePaths:
+        analyseAndScan:
+            - vendor (?)
+        analyse:
+            - _output (?)
+            - _releases (?)
+            - _data (?)
+
+    ignoreErrors:
+        # The SwiftMailer branch runs only on XenForo 2.2, where Mail::getMessageObject() and
+        # Swift_Attachment exist; it is guarded by \XF::$versionId at runtime. Analysed against 2.3
+        # neither is known. Remove this entry when the 2.2 floor goes
+        -
+            identifier: method.notFound
+            message: '#XF\\Mail\\Mail::getMessageObject\(\)#'
+            path: Service/UserAgentMailer.php
+            count: 1
+        -
+            identifier: class.notFound
+            message: '#Swift_Attachment#'
+            path: Service/UserAgentMailer.php
+            count: 1

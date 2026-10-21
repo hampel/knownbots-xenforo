@@ -5,6 +5,7 @@
 		"rm -fv _build/upload/src/addons/{addon_id}/composer.json",
 		"rm -fv _build/upload/src/addons/{addon_id}/composer.lock",
 		"rm -fv _build/upload/src/addons/{addon_id}/phpunit.xml",
+		"rm -fv _build/upload/src/addons/{addon_id}/phpstan.neon",
 		"rm -frv _build/upload/src/addons/{addon_id}/tests",
 		"rm -frv _build/upload/src/addons/{addon_id}/vendor",
 		"rm -frv _build/upload/src/addons/{addon_id}/.phpunit.cache",
