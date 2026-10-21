@@ -20,10 +20,6 @@ class CommandsTest extends TestCase
 {
     use UsesDatabaseTransactions;
 
-    /** A user agent the fixture's browser patterns strip to nothing - the subtraction in step 6. */
-    private const BROWSER = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko)'
-        . ' Chrome/131.0.0.0 Safari/537.36';
-
     /** @var array the five code cache datasets, as the command will read them back */
     private $cacheData;
 
@@ -44,6 +40,7 @@ class CommandsTest extends TestCase
             'bots' => ['example-bot' => ['name' => 'Example Bot', 'url' => null]],
             'complex' => ['widgetbot/[0-9]' => 'widget-bot'],
             'ignored' => ['^ignore-me'],
+            // these strip Validate::BROWSER to nothing - the subtraction in step 6
             'browsers' => [
                 'Mozilla/5\.0',
                 '\(Windows NT 10\.0; Win64; x64\)',

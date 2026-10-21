@@ -13,7 +13,7 @@ abstract class TestCase extends BaseTestCase
     protected $rootDir = '../../../..';
 
     /**
-     * @var array $addonsToLoad an array of XenForo addon ids to load
+     * @var array<string> $addonsToLoad an array of XenForo addon ids to load
      *
      * Load only this add-on. Without this, booting the app registers every active add-on
      * that declares composer_autoload onto XF's class loader, and a sibling's vendor tree

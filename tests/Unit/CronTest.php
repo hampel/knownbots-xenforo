@@ -15,14 +15,12 @@ use Tests\TestCase;
  */
 class CronTest extends TestCase
 {
-    private $log;
-
     protected function setUp() : void
     {
         parent::setUp();
 
         $this->fakesErrors();
-        $this->log = $this->mock('knownbots.log', Log::class, function ($mock)
+        $this->mock('knownbots.log', Log::class, function ($mock)
         {
             $mock->shouldIgnoreMissing();
         });
