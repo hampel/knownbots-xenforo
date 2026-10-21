@@ -7,6 +7,9 @@ use Symfony\Component\Console\Output\OutputInterface;
 
 class ReprocessUserAgents extends AbstractCommand
 {
+	/**
+	 * @return void
+	 */
 	protected function configure()
 	{
 		$this

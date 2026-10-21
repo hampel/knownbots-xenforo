@@ -18,6 +18,9 @@ use XF\SubContainer\AbstractSubContainer;
  */
 class Log extends AbstractSubContainer
 {
+	/**
+	 * @return void
+	 */
 	public function initialize()
 	{
 		$container = $this->container;
@@ -40,46 +43,83 @@ class Log extends AbstractSubContainer
 		};
 	}
 
+	/**
+	 * @param string|\Stringable $message
+	 * @param array<string, mixed> $context
+	 */
 	public function emergency($message, array $context = array()): void
 	{
 		$this->log('emergency', $message, $context);
 	}
 
+	/**
+	 * @param string|\Stringable $message
+	 * @param array<string, mixed> $context
+	 */
 	public function alert($message, array $context = array()): void
 	{
 		$this->log('alert', $message, $context);
 	}
 
+	/**
+	 * @param string|\Stringable $message
+	 * @param array<string, mixed> $context
+	 */
 	public function critical($message, array $context = array()): void
 	{
 		$this->log('critical', $message, $context);
 	}
 
+	/**
+	 * @param string|\Stringable $message
+	 * @param array<string, mixed> $context
+	 */
 	public function error($message, array $context = array()): void
 	{
 		$this->log('error', $message, $context);
 	}
 
+	/**
+	 * @param string|\Stringable $message
+	 * @param array<string, mixed> $context
+	 */
 	public function warning($message, array $context = array()): void
 	{
 		$this->log('warning', $message, $context);
 	}
 
+	/**
+	 * @param string|\Stringable $message
+	 * @param array<string, mixed> $context
+	 */
 	public function notice($message, array $context = array()): void
 	{
 		$this->log('notice', $message, $context);
 	}
 
+	/**
+	 * @param string|\Stringable $message
+	 * @param array<string, mixed> $context
+	 */
 	public function info($message, array $context = array()): void
 	{
 		$this->log('info', $message, $context);
 	}
 
+	/**
+	 * @param string|\Stringable $message
+	 * @param array<string, mixed> $context
+	 */
 	public function debug($message, array $context = array()): void
 	{
 		$this->log('debug', $message, $context);
 	}
 
+	/**
+	 * @param string $level a Psr\Log\LogLevel constant
+	 * @param string|\Stringable $message
+	 * @param array<string, mixed> $context
+	 */
 	public function log($level, $message, array $context = array()): void
 	{
 		/** @var LoggerInterface $logger */

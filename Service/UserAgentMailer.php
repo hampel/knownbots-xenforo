@@ -5,19 +5,33 @@ use XF\Util\File;
 
 class UserAgentMailer extends AbstractService
 {
+	/** @var string|null one address, or several separated by commas or semicolons */
 	protected $toEmail;
+
+	/** @var array<string> */
 	protected $agents = [];
 
+	/**
+	 * @param string|null $email
+	 * @return void
+	 */
 	public function setToEmail($email)
 	{
 		$this->toEmail = $email;
 	}
 
+	/**
+	 * @param array<string> $agents
+	 * @return void
+	 */
 	public function setUserAgents(array $agents)
 	{
 		$this->agents = $agents;
 	}
 
+	/**
+	 * @return int the number of addresses the mail was sent to
+	 */
 	public function mailUserAgents()
 	{
         $addresses = $this->getValidAddresses();
@@ -62,6 +76,8 @@ class UserAgentMailer extends AbstractService
     /**
      * The address may be a list, separated by commas or semicolons. An entry that is not a valid
      * address is reported to the error log by name and skipped, rather than failing the whole send.
+     *
+     * @return list<string>
      */
     protected function getValidAddresses()
     {
@@ -89,6 +105,9 @@ class UserAgentMailer extends AbstractService
         return array_values($valid);
     }
 
+    /**
+     * @return string the path of the temporary file
+     */
     protected function createBotFile()
     {
         $botList = '';

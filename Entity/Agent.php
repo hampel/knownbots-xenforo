@@ -5,11 +5,17 @@ use XF\Mvc\Entity\Structure;
 
 class Agent extends Entity
 {
+    /**
+     * @return bool
+     */
     public function isOutdated()
     {
         return $this->last_updated < mktime(0, 0, 0);
     }
 
+    /**
+     * @return void
+     */
     protected function _preSave()
     {
         $this->last_updated = mktime(0, 0, 0);

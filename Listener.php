@@ -6,6 +6,9 @@ use Hampel\KnownBots\SubContainer\Log;
 
 class Listener
 {
+	/**
+	 * @return void
+	 */
 	public static function appSetup(\XF\App $app)
 	{
 		$container = $app->container();
@@ -37,6 +40,10 @@ class Listener
 	 * Both config keys are claimed with no secrets under them - one is an API base URL and the
 	 * other a board hostname - because claiming a key is what gets its value shown rather than
 	 * withheld. The e-mail option holds a recipient address, which is not a credential.
+	 *
+	 * @param array<string, mixed> $declarations keyed by add-on id
+	 *
+	 * @return void
 	 */
 	public static function adminApiRedaction(array &$declarations)
 	{

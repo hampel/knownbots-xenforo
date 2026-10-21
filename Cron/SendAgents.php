@@ -10,6 +10,9 @@ use Hampel\KnownBots\Repository\Agent;
 
 class SendAgents
 {
+    /**
+     * @return void
+     */
     public static function send()
     {
         $log = self::getLog();
@@ -58,6 +61,10 @@ class SendAgents
         $log->info('Marked user agents sent', compact('rows'));
     }
 
+	/**
+	 * @param array<string> $agents
+	 * @return mixed the API's decoded response, or false when sending failed
+	 */
 	public static function sendApi(array $agents)
 	{
         $sender = self::getUserAgentSenderService();
@@ -71,6 +78,10 @@ class SendAgents
         return $sender->sendUserAgents();
 	}
 
+    /**
+     * @param array<string> $agents
+     * @return int the number of addresses the mail was sent to
+     */
     public static function sendEmail(array $agents)
     {
         $address = EmailUserAgents::getAddress();
@@ -85,6 +96,9 @@ class SendAgents
         return $mailer->mailUserAgents();
     }
 
+    /**
+     * @return void
+     */
     public static function purgeAgents()
     {
         $days = StoreUserAgents::daysUntilPurge();

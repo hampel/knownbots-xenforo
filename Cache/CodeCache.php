@@ -13,16 +13,28 @@ class CodeCache implements CacheInterface
         $this->fs = $fs;
     }
 
+    /**
+     * @param string $key
+     * @return string
+     */
     protected function getRawFile($key)
     {
         return File::getCodeCachePath() . "/known_bots/{$key}.php";
     }
 
+    /**
+     * @param string $key
+     * @return string
+     */
     protected function getAbstractedFile($key)
     {
         return "code-cache://known_bots/{$key}.php";
     }
 
+    /**
+     * @param string $key
+     * @return array<mixed>|null the dataset as exported, or null when it is missing or empty
+     */
     public function getValue($key)
     {
         $file = $this->getRawFile($key);
@@ -41,11 +53,20 @@ class CodeCache implements CacheInterface
         return $data;
     }
 
+    /**
+     * @param string $key
+     * @return bool
+     */
     public function keyExists($key)
     {
         return $this->fs->has($this->getAbstractedFile($key));
     }
 
+    /**
+     * @param string $key
+     * @param mixed $value
+     * @return void
+     */
     public function setValue($key, $value)
     {
         $output = "<?php\nreturn " . var_export($value, true) . ';';
@@ -53,6 +74,10 @@ class CodeCache implements CacheInterface
         $this->fs->put($this->getAbstractedFile($key), $output);
     }
 
+    /**
+     * @param string $key
+     * @return void
+     */
     public function deleteValue($key)
     {
         $this->fs->delete($this->getAbstractedFile($key));

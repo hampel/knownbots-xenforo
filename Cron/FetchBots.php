@@ -8,6 +8,9 @@ use Hampel\KnownBots\SubContainer\Log;
 
 class FetchBots
 {
+    /**
+     * @return void
+     */
     public static function fetchBots()
     {
         $log = self::getLogger();

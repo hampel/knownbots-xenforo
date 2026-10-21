@@ -15,6 +15,11 @@ class Setup extends AbstractSetup
 
     const BOTPATH = 'internal-data://knownbots.json';
 
+	/**
+	 * @param array<string, mixed> $stepParams
+	 *
+	 * @return null|\XF\AddOn\StepResult
+	 */
 	public function install(array $stepParams = [])
 	{
         $this->createAgentTable();
@@ -22,6 +27,11 @@ class Setup extends AbstractSetup
         return null;
 	}
 
+    /**
+     * @param array<string, mixed> $stateChanges
+     *
+     * @return void
+     */
     public function postInstall(array &$stateChanges)
     {
         $this->seedBots();
@@ -32,11 +42,20 @@ class Setup extends AbstractSetup
 
     // ################################ UPGRADE ##################
 
+    /**
+     * @return void
+     */
     public function upgrade5000031Step1()
     {
         $this->createAgentTable();
     }
 
+    /**
+     * @param int $previousVersion
+     * @param array<string, mixed> $stateChanges
+     *
+     * @return void
+     */
     public function postUpgrade($previousVersion, array &$stateChanges)
     {
         // A forum that came through the XenForo 1 to 2 upgrade has a legacy_addon_id, so XenForo
@@ -69,6 +88,11 @@ class Setup extends AbstractSetup
 
     // ################################ UNINSTALL ##################
 
+	/**
+	 * @param array<string, mixed> $stepParams
+	 *
+	 * @return null|\XF\AddOn\StepResult
+	 */
 	public function uninstall(array $stepParams = [])
 	{
         $fs = $this->app->fs();
@@ -96,6 +120,9 @@ class Setup extends AbstractSetup
 
     // ################################ Helpers ##################
 
+    /**
+     * @return void
+     */
     protected function createAgentTable()
     {
         $this->schemaManager()->createTable('xf_knownbots_agent', function (Create $table) {
@@ -114,6 +141,9 @@ class Setup extends AbstractSetup
      * Idempotent, and deliberately so: an install and an upgrade both call it, and a forum that
      * already holds a list keeps it. Extracted from postInstall() in 2026-10 after an XF1
      * takeover was found to leave the list empty - see postUpgrade().
+     */
+    /**
+     * @return void
      */
     protected function seedBots()
     {
@@ -137,6 +167,9 @@ class Setup extends AbstractSetup
         }
     }
 
+    /**
+     * @return void
+     */
     protected function loadBots()
     {
         if ($this->app->fs()->has(self::BOTPATH))
@@ -152,6 +185,9 @@ class Setup extends AbstractSetup
         }
     }
 
+    /**
+     * @return void
+     */
     protected function randomizeFetchCron()
     {
         // randomize cron run time
@@ -173,6 +209,9 @@ class Setup extends AbstractSetup
         }
     }
 
+    /**
+     * @return void
+     */
     protected function randomizeSendCron()
     {
         // randomize cron run time
@@ -194,6 +233,9 @@ class Setup extends AbstractSetup
         }
     }
 
+    /**
+     * @return void
+     */
     protected function removeKnownBotsEmail()
     {
         $emailOption = \XF::options()->knownbotsEmailUserAgents;

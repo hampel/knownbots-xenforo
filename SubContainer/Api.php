@@ -9,6 +9,9 @@ use XF\SubContainer\AbstractSubContainer;
 
 class Api extends AbstractSubContainer
 {
+    /**
+     * @return void
+     */
     public function initialize()
     {
         $container = $this->container;
@@ -51,6 +54,9 @@ class Api extends AbstractSubContainer
         return $this->container['bots'];
     }
 
+    /**
+     * @return string
+     */
     protected function local()
     {
         return $this->container['local'];
@@ -60,6 +66,8 @@ class Api extends AbstractSubContainer
      * The domain presented for licence validation: the board URL, or $config['knownBotsDomain'].
      * Public because known-bots:config reports it - validation failing against the wrong domain is
      * the usual reason a development install cannot get a token.
+     *
+     * @return string
      */
     public function domain()
     {
@@ -68,12 +76,21 @@ class Api extends AbstractSubContainer
 
     /**
      * The API base URL in use, for known-bots:config and known-bots:validate to report.
+     *
+     * @return string
      */
     public function getEndpoint()
     {
         return $this->api()->getBaseUrl();
     }
 
+    /**
+     * @param bool $force ignore last-checked and fetch whether or not the payload has changed
+     * @param bool $reprocess re-run stored user agents against the new definitions
+     *
+     * @return array<string, mixed>|false|null the stored payload, false on a payload that was
+     *     refused, or null when the API had nothing newer
+     */
     public function fetchBots($force = false, $reprocess = true)
     {
         $log = $this->getLogger();
@@ -120,21 +137,42 @@ class Api extends AbstractSubContainer
         return $bots;
     }
 
+    /**
+     * @param string|null $validation_token
+     *
+     * @return mixed the API token the API issued, as it decoded it - normally a string
+     */
     public function validate($validation_token)
     {
         return $this->api()->validate($validation_token, $this->domain());
     }
 
+    /**
+     * @param string|null $api_token
+     *
+     * @return mixed the API's decoded response
+     */
     public function checkApiToken($api_token)
     {
         return $this->api()->checkApiToken($api_token);
     }
 
+    /**
+     * @param string|null $api_token
+     * @param array<string> $agents
+     *
+     * @return mixed the API's decoded response
+     */
     public function sendUserAgents($api_token, array $agents)
     {
         return $this->api()->sendUserAgents($api_token, $agents);
     }
 
+    /**
+     * @param mixed $api_token as validate() returned it
+     *
+     * @return void
+     */
     public function updateApiToken($api_token)
     {
         $this->getLogger()->info("Saving new API token in options");
@@ -144,11 +182,21 @@ class Api extends AbstractSubContainer
         SendUserAgents::set($option);
     }
 
+    /**
+     * @param array<string, mixed> $bots a payload isValid() has accepted
+     *
+     * @return bool
+     */
     public function storeBots(array $bots)
     {
         return $this->fs()->put($this->local(), json_encode($bots, JSON_PRETTY_PRINT));
     }
 
+    /**
+     * @param array<string, mixed> $bots a payload isValid() has accepted, or []
+     *
+     * @return void
+     */
     public function updateBots(array $bots)
     {
         if (empty($bots)) return;
@@ -168,6 +216,9 @@ class Api extends AbstractSubContainer
         ]);
     }
 
+    /**
+     * @return array<string, mixed> the payload on disk, or [] if there is not a valid one
+     */
     public function loadBots()
     {
         $bots = json_decode($this->fs()->read($this->local()), true);
@@ -176,11 +227,19 @@ class Api extends AbstractSubContainer
         return is_array($bots) && $this->isValid($bots) ? $bots : [];
     }
 
+    /**
+     * @return bool
+     */
     public function removeBots()
     {
         return $this->fs()->delete($this->local());
     }
 
+    /**
+     * @param array<mixed> $bots a decoded payload, not yet trusted
+     *
+     * @return bool
+     */
     protected function isValid(array $bots)
     {
         $test = isset($bots['version']) &&
@@ -236,11 +295,16 @@ class Api extends AbstractSubContainer
         return $test;
     }
 
+    /**
+     * @param bool $onlyNull reprocess only the agents not yet identified as a bot
+     *
+     * @return void
+     */
     public function reprocessUserAgents($onlyNull = true)
     {
         if (StoreUserAgents::isEnabled())
         {
-            return $this->robots()->reprocessUserAgents($onlyNull);
+            $this->robots()->reprocessUserAgents($onlyNull);
         }
     }
 

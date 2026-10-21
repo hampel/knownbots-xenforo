@@ -8,14 +8,25 @@ use XF\Service\AbstractService;
 
 class ApiTokenChecker extends AbstractService
 {
+    /**
+     * @var string|null
+     */
     protected $error = null;
 
+    /**
+     * @var string|null
+     */
     protected $api_token = null;
 
+    /**
+     * @var string|null
+     */
     protected $validation_token = null;
 
     /**
-     * @param string $api_token
+     * @param string|null $api_token
+     *
+     * @return void
      */
     public function setApiToken($api_token)
     {
@@ -23,13 +34,20 @@ class ApiTokenChecker extends AbstractService
     }
 
     /**
-     * @param string $validation_token
+     * @param string|null $validation_token
+     *
+     * @return void
      */
     public function setValidationToken($validation_token)
     {
         $this->validation_token = $validation_token;
     }
 
+	/**
+	 * @param bool $revalidate on a 401, revalidate and try once more
+	 *
+	 * @return string|false the domain the token belongs to, or false on failure
+	 */
 	public function checkToken($revalidate = false)
 	{
         $api = $this->getApi();
@@ -83,6 +101,9 @@ class ApiTokenChecker extends AbstractService
         }
 	}
 
+    /**
+     * @return string|null
+     */
     public function getError()
     {
         return $this->error;
@@ -90,6 +111,9 @@ class ApiTokenChecker extends AbstractService
 
     // -------------------------------------------------------------
 
+    /**
+     * @return false
+     */
     protected function error(\Throwable $e)
     {
         \XF::logException($e, false, 'Known Bots: ');

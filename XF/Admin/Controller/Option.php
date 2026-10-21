@@ -3,9 +3,14 @@
 use Hampel\KnownBots\Exception\KnownBotsException;
 use Hampel\KnownBots\SubContainer\Api;
 use XF\Mvc\ParameterBag;
+use XF\Mvc\Reply\Redirect;
+use XF\Mvc\Reply\View;
 
 class Option extends XFCP_Option
 {
+    /**
+     * @return View|Redirect
+     */
     public function actionKnownbotsApiSetup(ParameterBag $params)
     {
         $option = $this->assertKnownbotsApiOption($params->option_id);
@@ -41,6 +46,9 @@ class Option extends XFCP_Option
         return $this->view('XF:Option\KnownBotsApiSetup', 'option_knownbots_api_setup', $viewParams);
     }
 
+    /**
+     * @return Redirect
+     */
     public function actionKnownbotsApiConfigure(ParameterBag $params)
     {
         $this->assertPostOnly();
@@ -71,6 +79,11 @@ class Option extends XFCP_Option
         return $this->redirect($this->getDynamicRedirect());
     }
 
+    /**
+     * @param string $optionId
+     *
+     * @return \XF\Entity\Option
+     */
     protected function assertKnownbotsApiOption($optionId)
     {
         $option = $this->assertOptionExists($optionId);

@@ -20,6 +20,10 @@ class KnownBots
     /** @var bool */
     protected $trustedUrl;
 
+    /**
+     * @param string $baseUrl
+     * @param bool $trustedUrl use the trusted HTTP client, which can reach a local address
+     */
     public function __construct(\XF\App $app, $baseUrl = 'https://knownbots.hampel.io/api', $trustedUrl = false)
     {
         $this->app = $app;
@@ -31,12 +35,20 @@ class KnownBots
      * Where this client is pointed - the production API, or whatever $config['knownBotsApi'] names.
      * known-bots:config prints it, so that "why is it not updating" can be answered without
      * reading config.php.
+     *
+     * @return string
      */
     public function getBaseUrl()
     {
         return $this->baseUrl;
     }
 
+    /**
+     * @param int $lastChecked when the definitions were last built, sent as If-Modified-Since
+     * @param bool $force fetch without If-Modified-Since
+     *
+     * @return mixed the decoded payload, not yet validated, or null when it has not changed
+     */
     public function fetch($lastChecked, $force = false)
     {
         $log = $this->getLogger();
@@ -103,6 +115,12 @@ class KnownBots
         }
     }
 
+    /**
+     * @param string|null $validation_token
+     * @param string $domain
+     *
+     * @return mixed the token the API issued, as decoded - normally a string, '' if it sent none
+     */
     public function validate($validation_token, $domain)
     {
         $log = $this->getLogger();
@@ -157,6 +175,11 @@ class KnownBots
         }
     }
 
+    /**
+     * @param string|null $api_token
+     *
+     * @return mixed the API's decoded response
+     */
     public function checkApiToken($api_token)
     {
         $log = $this->getLogger();
@@ -213,6 +236,12 @@ class KnownBots
         }
     }
 
+    /**
+     * @param string|null $api_token
+     * @param array<string> $agents
+     *
+     * @return mixed the API's decoded response
+     */
     public function sendUserAgents($api_token, array $agents)
     {
         $log = $this->getLogger();

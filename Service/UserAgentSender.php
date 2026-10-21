@@ -8,16 +8,22 @@ use XF\Service\AbstractService;
 
 class UserAgentSender extends AbstractService
 {
+	/** @var array<string> */
 	protected $agents = [];
 
+    /** @var string */
     protected $error = '';
 
+    /** @var mixed as the option holds it, or as validate() returned it */
     protected $api_token = null;
 
+    /** @var string|null */
     protected $validation_token = null;
 
     /**
-     * @param string $api_token
+     * @param string|null $api_token
+     *
+     * @return void
      */
     public function setApiToken($api_token)
     {
@@ -25,18 +31,28 @@ class UserAgentSender extends AbstractService
     }
 
     /**
-     * @param string $validation_token
+     * @param string|null $validation_token
+     *
+     * @return void
      */
     public function setValidationToken($validation_token)
     {
         $this->validation_token = $validation_token;
     }
 
+	/**
+	 * @param array<string> $agents
+	 *
+	 * @return void
+	 */
 	public function setUserAgents(array $agents)
 	{
 		$this->agents = $agents;
 	}
 
+	/**
+	 * @return mixed the API's decoded response, or false if sending failed
+	 */
 	public function sendUserAgents()
 	{
         $api = $this->getApi();
@@ -82,6 +98,9 @@ class UserAgentSender extends AbstractService
         }
 	}
 
+    /**
+     * @return string
+     */
     public function getError()
     {
         return $this->error;
@@ -89,6 +108,9 @@ class UserAgentSender extends AbstractService
 
     // -----------------------------------------------------------------
 
+    /**
+     * @return false
+     */
     protected function error(\Throwable $e)
     {
         \XF::logException($e, false, 'Known Bots: ');

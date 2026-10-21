@@ -2,5 +2,6 @@
 
 class ServerException extends KnownBotsException
 {
+    /** @var string */
     protected $type = 'Server';
 }

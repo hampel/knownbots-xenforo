@@ -5,7 +5,7 @@ use XF\Option\AbstractOption;
 class EmailUserAgents extends AbstractOption
 {
 	/**
-	 * @return array the option's sub-options, keyed by name
+	 * @return array<string, mixed> the option's sub-options, keyed by name
 	 */
 	public static function get()
 	{
@@ -21,6 +21,9 @@ class EmailUserAgents extends AbstractOption
 		return $emailNewBots['enabled'] == 1;
 	}
 
+	/**
+	 * @return string the configured address list, or the board's contact address when none is set
+	 */
 	public static function getAddress()
 	{
 		$emailNewBots = self::get();

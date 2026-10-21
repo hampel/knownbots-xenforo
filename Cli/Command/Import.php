@@ -8,6 +8,9 @@ use Symfony\Component\Console\Output\OutputInterface;
 
 class Import extends AbstractCommand
 {
+	/**
+	 * @return void
+	 */
 	protected function configure()
 	{
 		$this

@@ -8,6 +8,9 @@ use Symfony\Component\Console\Output\OutputInterface;
 
 class FetchBots extends AbstractCommand
 {
+	/**
+	 * @return void
+	 */
 	protected function configure()
 	{
 		$this
@@ -54,6 +57,11 @@ class FetchBots extends AbstractCommand
 		return self::SUCCESS;
 	}
 
+    /**
+     * @param int $timestamp
+     *
+     * @return string
+     */
     protected function formatTime($timestamp)
     {
         $dt = new \DateTime();

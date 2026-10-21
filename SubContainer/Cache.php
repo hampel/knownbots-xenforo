@@ -6,6 +6,9 @@ use XF\SubContainer\AbstractSubContainer;
 
 class Cache extends AbstractSubContainer
 {
+    /**
+     * @return void
+     */
     public function initialize()
     {
         $container = $this->container;
@@ -21,11 +24,19 @@ class Cache extends AbstractSubContainer
         };
     }
 
+    /**
+     * @param int $timestamp
+     *
+     * @return void
+     */
     public function setLastChecked($timestamp)
     {
         $this->simpleCache()->setValue('last-checked', $timestamp);
     }
 
+    /**
+     * @return int a timestamp, or 0 when the definitions have never been fetched
+     */
     public function getLastChecked()
     {
         $last = $this->simpleCache()->getValue('last-checked');
@@ -33,11 +44,21 @@ class Cache extends AbstractSubContainer
         return $last ?? 0;
     }
 
+    /**
+     * @param string $type maps, bots, complex, ignored or browsers
+     *
+     * @return array<mixed>|null null when that part of the code cache is missing or empty
+     */
     public function loadBotData($type)
     {
         return $this->codeCache()->getValue($type);
     }
 
+    /**
+     * @param array<string, mixed> $bots a validated payload
+     *
+     * @return void
+     */
     public function rebuildBotCache($bots)
     {
         $cache = $this->codeCache();

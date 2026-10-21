@@ -27,6 +27,9 @@ abstract class AbstractCommand extends Command
 	const FAILURE = 1;
 	const INVALID = 2;
 
+	/**
+	 * @return void
+	 */
 	protected function initialize(InputInterface $input, OutputInterface $output)
 	{
 		foreach (['red', 'green', 'yellow', 'blue', 'magenta', 'cyan'] AS $color)

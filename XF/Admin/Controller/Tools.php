@@ -16,6 +16,9 @@ class Tools extends XFCP_Tools
 {
     // TODO: move this to its own controller
 
+	/**
+	 * @return \XF\Mvc\Reply\View
+	 */
 	public function actionHampelKnownBotsList()
 	{
 		$this->setSectionContext('hampelKnownBotsList');
@@ -32,6 +35,9 @@ class Tools extends XFCP_Tools
 		return $this->view('Hampel\KnownBots:Tools\KnownBotsList', 'hampel_knownbots_list', $viewParams);
 	}
 
+    /**
+     * @return \XF\Mvc\Reply\Message
+     */
     public function actionHampelKnownBotsFetch()
     {
         $this->setSectionContext('hampelKnownBotsList');
@@ -59,6 +65,9 @@ class Tools extends XFCP_Tools
         return $this->message(\XF::phrase('hampel_knownbots_successfully_updated', compact('maps', 'bots', 'browsers')));
     }
 
+	/**
+	 * @return \XF\Mvc\Reply\View
+	 */
 	public function actionHampelKnownBotsDetect()
 	{
 		$this->setSectionContext('hampelKnownBotsDetect');
@@ -104,6 +113,9 @@ class Tools extends XFCP_Tools
 		return $this->view('Hampel\KnownBots:Tools\KnownBotsDetect', 'hampel_knownbots_detect', $viewParams);
 	}
 
+	/**
+	 * @return \XF\Mvc\Reply\View
+	 */
 	public function actionHampelKnownBotsNew()
 	{
 		$this->setSectionContext('hampelKnownBotsNew');
@@ -142,6 +154,9 @@ class Tools extends XFCP_Tools
 		return $this->view('Hampel\KnownBots:Tools\KnownBotsNew', 'hampel_knownbots_new', $viewParams);
 	}
 
+	/**
+	 * @return \XF\Mvc\Reply\Message
+	 */
 	public function actionHampelKnownBotsSend()
 	{
 		$this->setSectionContext('hampelKnownBotsNew');
@@ -175,6 +190,9 @@ class Tools extends XFCP_Tools
 		return $this->message(\XF::phrase('hampel_knownbots_agents_sent', compact('rows')));
 	}
 
+    /**
+     * @return \XF\Mvc\Reply\Message
+     */
     public function actionHampelKnownBotsPurge()
     {
         $this->assertAdminPermission('knownbots');
@@ -193,6 +211,9 @@ class Tools extends XFCP_Tools
         return $this->message(\XF::phrase('hampel_knownbots_deleted', compact('rows', 'days')));
     }
 
+    /**
+     * @return \XF\Mvc\Reply\Message
+     */
     public function actionHampelKnownBotsClear()
     {
         $this->assertAdminPermission('knownbots');
@@ -202,6 +223,9 @@ class Tools extends XFCP_Tools
         return $this->message(\XF::phrase('hampel_knownbots_cleared', compact('rows')));
     }
 
+	/**
+	 * @return \XF\Mvc\Reply\View
+	 */
 	public function actionHampelKnownBotsMd()
 	{
         $this->assertAdminPermission('knownbots');
@@ -228,6 +252,11 @@ class Tools extends XFCP_Tools
 
 	// -----------------------------------------------------------------------
 
+    /**
+     * @param array<string> $agents
+     *
+     * @return mixed the decoded API response, or false when sending failed
+     */
     public function sendApi(array $agents)
     {
         $sender = $this->getUserAgentSenderService();
@@ -241,6 +270,11 @@ class Tools extends XFCP_Tools
         return $sender->sendUserAgents();
     }
 
+    /**
+     * @param array<string> $agents
+     *
+     * @return int the number of addresses the mail was sent to
+     */
     public function sendEmail(array $agents)
     {
         $address = EmailUserAgents::getAddress();
@@ -255,6 +289,11 @@ class Tools extends XFCP_Tools
         return $mailer->mailUserAgents();
     }
 
+    /**
+     * @param int $timestamp
+     *
+     * @return string
+     */
     protected function formatTime($timestamp)
     {
         $dt = new \DateTime();

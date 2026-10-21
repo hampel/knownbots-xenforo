@@ -40,6 +40,9 @@ class Config extends AbstractCommand
 		'hampelKnownBotsPurgeAgent' => 'purge user agents',
 	];
 
+	/**
+	 * @return void
+	 */
 	protected function configure()
 	{
 		$this
@@ -201,6 +204,8 @@ class Config extends AbstractCommand
 
 	/**
 	 * A credential, reported as set or not. detail() renders an empty value as `not set`.
+	 *
+	 * @param mixed $value as stored: a string, false (the option's default) or null when absent
 	 */
 	private function credential($value): string
 	{

@@ -11,6 +11,9 @@ use Symfony\Component\Console\Output\OutputInterface;
 
 class EmailAgents extends AbstractCommand
 {
+	/**
+	 * @return void
+	 */
 	protected function configure()
 	{
 		$this

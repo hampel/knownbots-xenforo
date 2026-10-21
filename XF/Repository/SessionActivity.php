@@ -4,6 +4,11 @@ use Hampel\KnownBots\Option\ShowBotStats;
 
 class SessionActivity extends XFCP_SessionActivity
 {
+	/**
+	 * @param int|null $onlineCutOff
+	 *
+	 * @return array<string, mixed>|false total, members, guests and robots
+	 */
 	public function getOnlineCounts($onlineCutOff = null)
 	{
 		if (!ShowBotStats::isEnabled())

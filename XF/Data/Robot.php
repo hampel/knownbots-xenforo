@@ -7,6 +7,9 @@ use Hampel\KnownBots\SubContainer\Log;
 
 class Robot extends XFCP_Robot
 {
+	/**
+	 * @return array<string, string> lowercase search string => robot key
+	 */
 	public function getRobotUserAgents()
 	{
 	    $maps = $this->loadBotData('maps');
@@ -14,6 +17,13 @@ class Robot extends XFCP_Robot
 	    return $maps ?? parent::getRobotUserAgents();
 	}
 
+    /**
+     * @param string $userAgent
+     * @param bool $save store the user agent, if storing is turned on
+     * @param bool $stopIfLoggedIn stop after the bot checks for a logged-in visitor
+     *
+     * @return string the robot key, or an empty string when the agent is not a known bot
+     */
     public function userAgentMatchesRobot($userAgent, $save = true, $stopIfLoggedIn = true)
 	{
         // 1. bot search key match
@@ -71,6 +81,9 @@ class Robot extends XFCP_Robot
         return '';
 	}
 
+	/**
+	 * @return array<string, array<string, mixed>> robot key => its details
+	 */
 	public function getRobotList()
 	{
         $bots = $this->loadBotData('bots');
@@ -80,6 +93,13 @@ class Robot extends XFCP_Robot
 
     // -------------------------------------------------------------
 
+    /**
+     * @param bool $save
+     * @param string $userAgent
+     * @param string|null $robot_key null for an agent not identified as a bot
+     *
+     * @return void
+     */
     protected function saveUserAgent($save, $userAgent, $robot_key = null)
     {
         if ($save && StoreUserAgents::isEnabled())
@@ -92,13 +112,16 @@ class Robot extends XFCP_Robot
             // carries a user agent, which is why the documentation says what this level logs.
             // The message is a constant because that is what a log store groups and counts on
             $this->getLog()->debug('Stored user agent', [
-                'action' => $actions[$rowsAffected] ?? 'unknown',
+                'action' => $actions[$rowsAffected],
                 'user_agent' => $userAgent,
                 'robot_key' => $robot_key,
             ]);
         }
     }
 
+    /**
+     * @return array<string, string> regex => robot key
+     */
     protected function getComplexBots()
     {
         $complex = $this->loadBotData('complex');
@@ -106,6 +129,9 @@ class Robot extends XFCP_Robot
         return $complex ?? [];
     }
 
+    /**
+     * @return list<string> regexes
+     */
     public function getIgnored()
     {
         $ignored = $this->loadBotData('ignored');
@@ -113,6 +139,9 @@ class Robot extends XFCP_Robot
         return $ignored ?? [];
     }
 
+    /**
+     * @return list<string> regexes
+     */
     protected function getBrowsers()
     {
         $browsers = $this->loadBotData('browsers');
@@ -120,6 +149,11 @@ class Robot extends XFCP_Robot
         return $browsers ?? [];
     }
 
+    /**
+     * @param string $userAgent
+     *
+     * @return string|null the robot key
+     */
     protected function userAgentMatchesSimpleBot($userAgent)
     {
         $userAgent = strtolower($userAgent);
@@ -136,6 +170,11 @@ class Robot extends XFCP_Robot
         return null;
     }
 
+    /**
+     * @param string $userAgent
+     *
+     * @return string|null the robot key
+     */
     protected function userAgentMatchesComplexBot($userAgent)
     {
         foreach ($this->getComplexBots() as $regex => $bot)
@@ -149,6 +188,11 @@ class Robot extends XFCP_Robot
         return null;
     }
 
+    /**
+     * @param string $userAgent
+     *
+     * @return bool
+     */
     public function userAgentMatchesIgnored($userAgent)
     {
         foreach ($this->getIgnored() as $regex)
@@ -162,6 +206,9 @@ class Robot extends XFCP_Robot
         return false;
     }
 
+    /**
+     * @return bool true when stripping every browser pattern leaves nothing behind
+     */
     public function userAgentMatchesValidBrowser(string $userAgent)
     {
         $browsers = $this->getBrowsers();
@@ -178,11 +225,21 @@ class Robot extends XFCP_Robot
         return empty(trim(trim(trim(preg_replace($searches, '', $userAgent)), '()[]{};-"\'')));
     }
 
+    /**
+     * @param string $type maps, bots, complex, ignored or browsers
+     *
+     * @return array<mixed>|null
+     */
     protected function loadBotData($type)
     {
         return $this->getCache()->loadBotData($type);
     }
 
+    /**
+     * @param bool $onlyNull only the agents not yet identified as a bot
+     *
+     * @return void
+     */
     public function reprocessUserAgents($onlyNull = true)
     {
         $log = $this->getLog();

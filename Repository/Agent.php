@@ -1,9 +1,18 @@
 <?php namespace Hampel\KnownBots\Repository;
 
+use Hampel\KnownBots\Entity\Agent as AgentEntity;
+use XF\Mvc\Entity\AbstractCollection;
+use XF\Mvc\Entity\Finder;
 use XF\Mvc\Entity\Repository;
 
 class Agent extends Repository
 {
+    /**
+     * @param string $userAgent
+     * @param string|null $robot_key null leaves a stored row's key as it is
+     * @param bool $touch whether to move a stored row's date on to today
+     * @return 0|1|2 0 skipped, 1 inserted, 2 updated
+     */
     public function addUserAgent($userAgent, $robot_key, $touch = true)
     {
         // stop if we have invalid UTF-8 characters
@@ -47,6 +56,10 @@ class Agent extends Repository
         return 1;
     }
 
+    /**
+     * @param string $userAgent
+     * @return void
+     */
     public function deleteUserAgent($userAgent)
     {
         $this->db()->query("
@@ -55,6 +68,9 @@ class Agent extends Repository
         ", [$userAgent]);
     }
 
+    /**
+     * @return list<string>
+     */
     public function getUserAgentsForSending()
     {
         return $this->agentFinder()
@@ -64,6 +80,10 @@ class Agent extends Repository
             ->pluckNamed('user_agent');
     }
 
+    /**
+     * @return AbstractCollection<\XF\Mvc\Entity\Entity> each one an Agent; core's
+     *     Finder::order() is documented as a plain Finder, which loses the entity type
+     */
     public function getUserAgentsForDisplay()
     {
         return $this
@@ -73,6 +93,11 @@ class Agent extends Repository
             ->fetch(100);
     }
 
+    /**
+     * @param bool $onlyNull only the agents no bot has been identified for
+     * @return AbstractCollection<\XF\Mvc\Entity\Entity> each one an Agent; core's
+     *     Finder::order() is documented as a plain Finder, which loses the entity type
+     */
     public function getUserAgentsForReprocessing($onlyNull = true)
     {
         $query = $this->agentFinder();
@@ -83,6 +108,9 @@ class Agent extends Repository
         return $query->order('last_updated', 'DESC')->fetch();
     }
 
+    /**
+     * @return int the number of rows marked
+     */
     public function markUserAgentsSent()
     {
         $query = $this->db()->query("
@@ -94,6 +122,10 @@ class Agent extends Repository
         return $query->rowsAffected();
     }
 
+    /**
+     * @param int|numeric-string $days
+     * @return int the number of rows deleted
+     */
     public function purgeUserAgents($days)
     {
         $cutoff = \XF::$time - ($days * 60 * 60 * 24);
@@ -106,11 +138,17 @@ class Agent extends Repository
         return $query->rowsAffected();
     }
 
+    /**
+     * @return int the number of rows deleted
+     */
     public function clearAllUserAgents()
     {
         return $this->db()->emptyTable('xf_knownbots_agent');
     }
 
+    /**
+     * @return Finder<AgentEntity>
+     */
     protected function agentFinder()
     {
         return $this->finder('Hampel\KnownBots:Agent');

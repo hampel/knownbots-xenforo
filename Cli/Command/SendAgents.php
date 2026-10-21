@@ -13,6 +13,9 @@ use Symfony\Component\Console\Output\OutputInterface;
 
 class SendAgents extends AbstractCommand
 {
+	/**
+	 * @return void
+	 */
 	protected function configure()
 	{
 		$this
@@ -70,6 +73,11 @@ class SendAgents extends AbstractCommand
 		return self::SUCCESS;
 	}
 
+    /**
+     * @param array<string> $agents
+     *
+     * @return mixed the API's decoded response, or false if sending failed
+     */
     public function sendApi(array $agents)
     {
         $sender = $this->getUserAgentSenderService();
@@ -83,6 +91,11 @@ class SendAgents extends AbstractCommand
         return $sender->sendUserAgents();
     }
 
+    /**
+     * @param array<string> $agents
+     *
+     * @return int how many e-mails were sent
+     */
     public function sendEmail(array $agents)
     {
         $address = EmailUserAgents::getAddress();
@@ -98,6 +111,12 @@ class SendAgents extends AbstractCommand
     }
 
 
+    /**
+     * @param string $level a PSR-3 level, which is also the console style used
+     * @param string $message
+     *
+     * @return void
+     */
     protected function log($level, $message, OutputInterface $output)
     {
         $this->getLog()->log($level, $message);

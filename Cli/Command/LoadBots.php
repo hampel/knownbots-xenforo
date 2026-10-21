@@ -7,6 +7,9 @@ use Symfony\Component\Console\Output\OutputInterface;
 
 class LoadBots extends AbstractCommand
 {
+	/**
+	 * @return void
+	 */
 	protected function configure()
 	{
 		$this
@@ -42,6 +45,10 @@ class LoadBots extends AbstractCommand
 		return self::SUCCESS;
 	}
 
+    /**
+     * @param int $timestamp
+     * @return string
+     */
     protected function formatTime($timestamp)
     {
         $dt = new \DateTime();

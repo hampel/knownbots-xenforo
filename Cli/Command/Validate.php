@@ -52,6 +52,9 @@ class Validate extends AbstractCommand
 	 */
 	private const STALE_DAYS = 730;
 
+	/**
+	 * @return void
+	 */
 	protected function configure()
 	{
 		$this
@@ -159,7 +162,7 @@ class Validate extends AbstractCommand
 	 * that never reached the code cache leaves the forum running stock XenForo detection - which
 	 * looks like the add-on working and finds a fraction of the bots.
 	 *
-	 * @return array the stored payload, or [] if there is not a usable one
+	 * @return array<string, mixed> the stored payload, or [] if there is not a usable one
 	 */
 	private function definitions(): array
 	{
