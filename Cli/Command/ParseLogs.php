@@ -60,13 +60,15 @@ class ParseLogs extends AbstractCommand
         $agents = [];
         $count = 0;
 
-        while ($line = trim(fgets($stream)))
+        // read to the end of the stream: a blank line is skipped, not taken as the end of input
+        while (($line = fgets($stream)) !== false)
         {
-            if (empty(trim($line))) continue;
+            $line = trim($line);
+            if ($line === '') continue;
 
             if (preg_match($pattern, $line, $matches))
             {
-                $userAgent = $matches['useragent'] ?? '';
+                $userAgent = $matches['useragent'];
 
                 if ($userAgent)
                 {
