@@ -33,7 +33,7 @@ composer install                              # vendor/ is gitignored; required 
 vendor/bin/phpunit
 vendor/bin/phpunit --testsuite Unit           # or Feature
 vendor/bin/phpunit --filter RobotTest
-composer analyse                              # PHPStan, level 5; clean as of 6.3.2a1
+composer analyse                              # PHPStan, level 6; clean as of 6.3.2a1
 composer generate                             # after a XenForo upgrade or a class extension changes
 ```
 
@@ -43,7 +43,15 @@ the count means nothing. `crates.neon` makes entity columns, options and route p
 which silences a mistyped column as readily as a correct one. Each `ignoreErrors` entry carries its
 reason: the XenForo 2.2 SwiftMailer branch, which goes when the 2.2 floor does; `data('XF:Robot')`
 typed as core's class while this add-on overrides a method's signature, which is the package's to
-answer; and a test that guards a constant against future edits.
+answer, as is the unresolved template type on a short shortcut identifier; and a test that guards a
+constant against future edits.
+
+**Types in shipped code are PHPDoc, never native declarations**, by Simon's decision of 2026-10-21.
+The add-on supports PHP 7.4 and XenForo 2.2, and a native parameter type on an override of an
+untyped core method is fatal. A docblock costs nothing at runtime and a wrong native type is an
+error on a customer's forum. The tests run only on PHP 8.3 or later, so they use native types.
+The add-on's own repository and services are named by `::class`; its entity is not, because
+2.2's `finder()` rejects an entity class name.
 
 `cmd.php` resolves the install from its own location rather than the working directory, so XF
 commands run unchanged from the add-on root — four levels down from the install root, the same

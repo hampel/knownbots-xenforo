@@ -3,7 +3,7 @@ includes:
     - vendor/hampel/xenforo-phpstan/crates.neon
 
 parameters:
-    level: 5
+    level: 6
 
     paths:
         - .
@@ -56,3 +56,8 @@ parameters:
             identifier: identical.alwaysFalse
             path: tests/Unit/CronEntriesTest.php
             count: 2
+        # a short identifier - 'XF:CronEntry', and finder('Hampel\KnownBots:Agent'), which XenForo 2.2
+        # cannot take as ::class - leaves the shortcut's template type unresolved at level 6. Fixed on
+        # the package's master on 2026-10-21; when that is tagged this stops matching. Delete it then
+        -
+            identifier: argument.templateType
