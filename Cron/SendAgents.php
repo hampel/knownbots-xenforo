@@ -103,7 +103,7 @@ class SendAgents
      */
     protected static function getUserAgentSenderService()
     {
-        return \XF::service('Hampel\KnownBots:UserAgentSender');
+        return \XF::service(UserAgentSender::class);
     }
 
     /**
@@ -111,7 +111,7 @@ class SendAgents
      */
     protected static function getUserAgentMailerService()
     {
-        return \XF::service('Hampel\KnownBots:UserAgentMailer');
+        return \XF::service(UserAgentMailer::class);
     }
 
 	/**
@@ -127,6 +127,6 @@ class SendAgents
      */
     protected static function getAgentRepo()
     {
-        return \XF::repository('Hampel\KnownBots:Agent');
+        return \XF::repository(Agent::class);
     }
 }

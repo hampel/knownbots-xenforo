@@ -109,7 +109,7 @@ class SendAgents extends AbstractCommand
      */
     protected function getUserAgentSenderService()
     {
-        return \XF::service('Hampel\KnownBots:UserAgentSender');
+        return \XF::service(UserAgentSender::class);
     }
 
     /**
@@ -117,7 +117,7 @@ class SendAgents extends AbstractCommand
      */
     protected function getUserAgentMailerService()
     {
-        return \XF::service('Hampel\KnownBots:UserAgentMailer');
+        return \XF::service(UserAgentMailer::class);
     }
 
     /**
@@ -133,6 +133,6 @@ class SendAgents extends AbstractCommand
      */
     protected function getAgentRepo()
     {
-        return \XF::repository('Hampel\KnownBots:Agent');
+        return \XF::repository(Agent::class);
     }
 }

@@ -3,6 +3,7 @@
 use Hampel\KnownBots\SubContainer\Cache;
 use Hampel\KnownBots\SubContainer\Log;
 use Hampel\Testing\Concerns\UsesDatabaseTransactions;
+use Hampel\KnownBots\Repository\Agent;
 use Tests\TestCase;
 
 /**
@@ -102,7 +103,7 @@ class AgentReprocessTest extends TestCase
 
     private function repo()
     {
-        return $this->app()->repository('Hampel\KnownBots:Agent');
+        return $this->app()->repository(Agent::class);
     }
 
     private function robot()

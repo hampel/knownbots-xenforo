@@ -1,6 +1,7 @@
 <?php namespace Tests\Feature;
 
 use Hampel\Testing\Concerns\UsesDatabaseTransactions;
+use Hampel\KnownBots\Repository\Agent;
 use Tests\TestCase;
 
 /**
@@ -161,6 +162,6 @@ class AgentRepositoryTest extends TestCase
 
     private function repo()
     {
-        return $this->app()->repository('Hampel\KnownBots:Agent');
+        return $this->app()->repository(Agent::class);
     }
 }

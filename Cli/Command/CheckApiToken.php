@@ -59,6 +59,6 @@ class CheckApiToken extends AbstractCommand
      */
     protected function getApiTokenCheckerService()
     {
-        return \XF::service('Hampel\KnownBots:ApiTokenChecker');
+        return \XF::service(ApiTokenChecker::class);
     }
 }

@@ -2,6 +2,7 @@
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\Mime\Email;
+use Hampel\KnownBots\Service\UserAgentMailer;
 use Tests\TestCase;
 
 /**
@@ -92,7 +93,7 @@ class UserAgentMailerTest extends TestCase
 
     private function mailer(string $address, array $agents = ['agent-one'])
     {
-        $mailer = $this->app()->service('Hampel\KnownBots:UserAgentMailer');
+        $mailer = $this->app()->service(UserAgentMailer::class);
         $mailer->setToEmail($address);
         $mailer->setUserAgents($agents);
 

@@ -3,6 +3,7 @@
 use Hampel\KnownBots\Exception\UnauthorizedException;
 use Hampel\KnownBots\SubContainer\Api;
 use Hampel\KnownBots\SubContainer\Log;
+use Hampel\KnownBots\Service\ApiTokenChecker;
 use Tests\TestCase;
 
 /**
@@ -66,7 +67,7 @@ class ApiTokenCheckerTest extends TestCase
 
     private function checker()
     {
-        $checker = $this->app()->service('Hampel\KnownBots:ApiTokenChecker');
+        $checker = $this->app()->service(ApiTokenChecker::class);
         $checker->setApiToken('old-token');
         $checker->setValidationToken('licence-token');
 

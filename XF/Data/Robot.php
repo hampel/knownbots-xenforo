@@ -254,7 +254,7 @@ class Robot extends XFCP_Robot
      */
     protected function getAgentRepo()
     {
-        return \XF::repository('Hampel\KnownBots:Agent');
+        return \XF::repository(Agent::class);
     }
 
     /**

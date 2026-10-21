@@ -5,6 +5,7 @@ use Hampel\KnownBots\Exception\ServerException;
 use Hampel\KnownBots\Exception\UnauthorizedException;
 use Hampel\KnownBots\SubContainer\Api;
 use Hampel\KnownBots\SubContainer\Log;
+use Hampel\KnownBots\Service\UserAgentSender;
 use Tests\TestCase;
 
 /**
@@ -90,7 +91,7 @@ class UserAgentSenderTest extends TestCase
 
     private function sender()
     {
-        $sender = $this->app()->service('Hampel\KnownBots:UserAgentSender');
+        $sender = $this->app()->service(UserAgentSender::class);
         $sender->setApiToken('old-token');
         $sender->setValidationToken('licence-token');
         $sender->setUserAgents(self::AGENTS);

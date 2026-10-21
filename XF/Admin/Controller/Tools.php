@@ -268,7 +268,7 @@ class Tools extends XFCP_Tools
      */
     protected static function getUserAgentSenderService()
     {
-        return \XF::service('Hampel\KnownBots:UserAgentSender');
+        return \XF::service(UserAgentSender::class);
     }
 
     /**
@@ -276,7 +276,7 @@ class Tools extends XFCP_Tools
      */
     protected static function getUserAgentMailerService()
     {
-        return \XF::service('Hampel\KnownBots:UserAgentMailer');
+        return \XF::service(UserAgentMailer::class);
     }
 
 	/**
@@ -316,7 +316,7 @@ class Tools extends XFCP_Tools
      */
     protected function getAgentRepo()
     {
-        return $this->app->repository('Hampel\KnownBots:Agent');
+        return $this->app->repository(Agent::class);
     }
 }
 
