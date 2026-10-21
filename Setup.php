@@ -18,6 +18,8 @@ class Setup extends AbstractSetup
 	public function install(array $stepParams = [])
 	{
         $this->createAgentTable();
+
+        return null;
 	}
 
     public function postInstall(array &$stateChanges)
@@ -88,6 +90,8 @@ class Setup extends AbstractSetup
         $fs->deleteDir("code-cache://known_bots");
 
         $this->schemaManager()->dropTable('xf_knownbots_agent');
+
+        return null;
     }
 
     // ################################ Helpers ##################
