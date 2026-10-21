@@ -14,7 +14,7 @@ class ErrorLogPrefixTest extends TestCase
 {
     private const PREFIX = 'Known Bots: ';
 
-    public function test_every_server_error_log_call_carries_the_add_on_prefix()
+    public function test_every_server_error_log_call_carries_the_add_on_prefix() : void
     {
         $calls = 0;
         $problems = [];

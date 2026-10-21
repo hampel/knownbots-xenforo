@@ -12,7 +12,7 @@ use Tests\TestCase;
  */
 class CommandNameTest extends TestCase
 {
-    public function test_every_command_class_this_add_on_ships_can_be_loaded()
+    public function test_every_command_class_this_add_on_ships_can_be_loaded() : void
     {
         // XenForo loads every add-on's command classes just to list them, so one that cannot load
         // takes cmd.php down for the whole forum, not only for this add-on. That is what 6.1.1 did
@@ -25,7 +25,7 @@ class CommandNameTest extends TestCase
     }
 
     #[DataProvider('commandClasses')]
-    public function test_the_declared_name_is_a_plain_command_name(string $class, string $expected)
+    public function test_the_declared_name_is_a_plain_command_name(string $class, string $expected) : void
     {
         $name = (new $class())->getName();
 
@@ -34,7 +34,7 @@ class CommandNameTest extends TestCase
     }
 
     #[DataProvider('commandClasses')]
-    public function test_the_command_extends_this_addons_own_base_class(string $class, string $expected)
+    public function test_the_command_extends_this_addons_own_base_class(string $class, string $expected) : void
     {
         // NOT XF\Cli\Command\AbstractCommand: that class and the status constants its commands
         // return are XenForo 2.3 only, and this add-on supports 2.2 as well. The add-on's own base
@@ -47,7 +47,7 @@ class CommandNameTest extends TestCase
      * method Symfony calls to run it - and the command then does nothing, or something else.
      */
     #[DataProvider('commandClasses')]
-    public function test_the_command_does_not_redefine_run(string $class, string $expected)
+    public function test_the_command_does_not_redefine_run(string $class, string $expected) : void
     {
         $declaring = (new \ReflectionMethod($class, 'run'))->getDeclaringClass()->getName();
 
@@ -55,7 +55,7 @@ class CommandNameTest extends TestCase
     }
 
     #[DataProvider('commandClasses')]
-    public function test_the_status_constants_a_command_returns_resolve(string $class, string $expected)
+    public function test_the_status_constants_a_command_returns_resolve(string $class, string $expected) : void
     {
         $this->assertSame(0, $class::SUCCESS);
         $this->assertSame(1, $class::FAILURE);

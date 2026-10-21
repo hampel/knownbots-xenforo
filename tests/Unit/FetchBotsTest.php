@@ -36,7 +36,7 @@ class FetchBotsTest extends TestCase
     }
 
     #[DataProvider('scalarBodies')]
-    public function test_rejects_a_scalar_response_without_fatalling($decoded)
+    public function test_rejects_a_scalar_response_without_fatalling($decoded) : void
     {
         $this->clientReturns($decoded);
         // the payload itself is deliberately not logged - only enough of its shape to say why it
@@ -62,7 +62,7 @@ class FetchBotsTest extends TestCase
         ];
     }
 
-    public function test_still_rejects_an_array_that_is_not_a_valid_payload()
+    public function test_still_rejects_an_array_that_is_not_a_valid_payload() : void
     {
         $payload = ['version' => 2];
         $this->clientReturns($payload);

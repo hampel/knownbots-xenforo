@@ -33,19 +33,19 @@ class RobotTest extends TestCase
         });
 	}
 
-	public function test_robotClass()
+	public function test_robotClass() : void
 	{
 		$this->assertInstanceOf(Robot::class, $this->robot);
         $this->assertEquals('Hampel\KnownBots\XF\Data\Robot', get_class($this->robot));
 	}
 
-    public function test_robot_user_agents_has_default_bots()
+    public function test_robot_user_agents_has_default_bots() : void
     {
         $this->cache->expects('loadBotData')->with('maps')->once()->andReturns(null);
         $this->assertArrayHasKey('magpie-crawler', $this->robot->getRobotUserAgents());
     }
 
-	public function test_robot_user_agents_has_custom_bots()
+	public function test_robot_user_agents_has_custom_bots() : void
 	{
         $this->cache->expects('loadBotData')->with('maps')->once()->andReturns(['foo' => 'bar']);
 
@@ -54,7 +54,7 @@ class RobotTest extends TestCase
 		$this->assertEquals('bar', $agents['foo']);
 	}
 
-    public function test_robot_list_has_default_bots()
+    public function test_robot_list_has_default_bots() : void
     {
         $this->cache->expects('loadBotData')->with('bots')->once()->andReturns(null);
 
@@ -65,7 +65,7 @@ class RobotTest extends TestCase
 
     }
 
-    public function test_robot_list_has_custom_bots()
+    public function test_robot_list_has_custom_bots() : void
     {
         $this->cache->expects('loadBotData')->with('bots')->twice()->andReturns(['foo' => ['title' => 'Foo', 'link' => 'http://example.com']]);
 
@@ -78,7 +78,7 @@ class RobotTest extends TestCase
         $this->assertEquals('http://example.com', $info['link']);
     }
 
-    public function test_userAgentMatchesRobot_returns_robotName_on_match()
+    public function test_userAgentMatchesRobot_returns_robotName_on_match() : void
     {
         // a match is only stored when storing is enabled - set it rather than inherit the install's value
         $this->setOption('knownbotsStoreUserAgents', ['enabled' => true, 'days' => 90]);
@@ -91,7 +91,7 @@ class RobotTest extends TestCase
         $this->assertEquals('bing', $this->robot->userAgentMatchesRobot('bingbot'));
     }
 
-    public function test_userAgentMatchesRobot_returns_empty_on_no_matches_and_no_save()
+    public function test_userAgentMatchesRobot_returns_empty_on_no_matches_and_no_save() : void
     {
         $this->cache->expects('loadBotData')->with('maps')->once()->andReturns(null);
         $this->cache->expects('loadBotData')->with('complex')->once()->andReturns(null);
@@ -99,7 +99,7 @@ class RobotTest extends TestCase
         $this->assertEmpty($this->robot->userAgentMatchesRobot('abc', false));
     }
 
-    public function test_userAgentMatchesRobot_returns_empty_on_no_matches_and_store_not_enabled()
+    public function test_userAgentMatchesRobot_returns_empty_on_no_matches_and_store_not_enabled() : void
     {
         $this->setOption('knownbotsStoreUserAgents', ['enabled' => false, 'days' => 90]);
 
@@ -109,7 +109,7 @@ class RobotTest extends TestCase
         $this->assertEmpty($this->robot->userAgentMatchesRobot('abc', true));
     }
 
-    public function test_userAgentMatchesRobot_returns_empty_on_no_matches()
+    public function test_userAgentMatchesRobot_returns_empty_on_no_matches() : void
     {
         $this->setOption('knownbotsStoreUserAgents', ['enabled' => true, 'days' => 90]);
 
@@ -127,7 +127,7 @@ class RobotTest extends TestCase
     // decided by these tests rather than by XenForo's own robot list. Every loadBotData() call
     // not expected here fails the test, so each also asserts how far detection got.
 
-    public function test_userAgentMatchesRobot_returns_robotName_on_complex_match()
+    public function test_userAgentMatchesRobot_returns_robotName_on_complex_match() : void
     {
         $this->setOption('knownbotsStoreUserAgents', ['enabled' => true, 'days' => 90]);
 
@@ -139,7 +139,7 @@ class RobotTest extends TestCase
         $this->assertSame('zzqx', $this->robot->userAgentMatchesRobot('ZzqxFooCrawler/2.1'));
     }
 
-    public function test_userAgentMatchesRobot_stops_for_a_logged_in_member_without_storing()
+    public function test_userAgentMatchesRobot_stops_for_a_logged_in_member_without_storing() : void
     {
         $this->setOption('knownbotsStoreUserAgents', ['enabled' => true, 'days' => 90]);
         $this->actingAsMember();
@@ -153,7 +153,7 @@ class RobotTest extends TestCase
         $this->assertSame('', $this->robot->userAgentMatchesRobot('SomeUnknownAgent/1.0'));
     }
 
-    public function test_userAgentMatchesRobot_does_not_store_an_ignored_agent()
+    public function test_userAgentMatchesRobot_does_not_store_an_ignored_agent() : void
     {
         $this->setOption('knownbotsStoreUserAgents', ['enabled' => true, 'days' => 90]);
 
@@ -166,7 +166,7 @@ class RobotTest extends TestCase
         $this->assertSame('', $this->robot->userAgentMatchesRobot('Java/1.8.0_292'));
     }
 
-    public function test_userAgentMatchesRobot_does_not_store_a_valid_browser()
+    public function test_userAgentMatchesRobot_does_not_store_a_valid_browser() : void
     {
         $this->setOption('knownbotsStoreUserAgents', ['enabled' => true, 'days' => 90]);
         $this->expectBrowserChecks();
@@ -177,7 +177,7 @@ class RobotTest extends TestCase
         $this->assertSame('', $this->robot->userAgentMatchesRobot('Mozilla/5.0 (X11; Linux x86_64) Firefox/120.0'));
     }
 
-    public function test_userAgentMatchesRobot_stores_a_browser_like_agent_with_anything_left_over()
+    public function test_userAgentMatchesRobot_stores_a_browser_like_agent_with_anything_left_over() : void
     {
         $this->setOption('knownbotsStoreUserAgents', ['enabled' => true, 'days' => 90]);
         $this->expectBrowserChecks();

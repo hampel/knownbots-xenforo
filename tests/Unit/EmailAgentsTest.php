@@ -25,7 +25,7 @@ class EmailAgentsTest extends TestCase
         });
     }
 
-    public function test_reports_each_address_reached()
+    public function test_reports_each_address_reached() : void
     {
         $tester = new CommandTester(new EmailAgents());
 
@@ -34,7 +34,7 @@ class EmailAgentsTest extends TestCase
         $this->assertMailSentTimes(2);
     }
 
-    public function test_fails_when_the_mail_transport_itself_fails()
+    public function test_fails_when_the_mail_transport_itself_fails() : void
     {
         // the addresses are valid, so this is the other way the command reaches none of them
         $this->getMailTransport()->failWith();
@@ -46,7 +46,7 @@ class EmailAgentsTest extends TestCase
         $this->assertMailNotSent();
     }
 
-    public function test_fails_when_no_address_is_valid()
+    public function test_fails_when_no_address_is_valid() : void
     {
         $tester = new CommandTester(new EmailAgents());
 

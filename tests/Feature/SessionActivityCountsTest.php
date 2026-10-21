@@ -12,7 +12,7 @@ class SessionActivityCountsTest extends TestCase
 {
     use UsesDatabaseTransactions;
 
-    public function test_robots_are_counted_separately_when_the_option_is_on()
+    public function test_robots_are_counted_separately_when_the_option_is_on() : void
     {
         $this->setOption('knownbotsShowBotStats', true);
         $this->seedSession('a-guest', 0, '');
@@ -26,7 +26,7 @@ class SessionActivityCountsTest extends TestCase
         $this->assertGreaterThanOrEqual(1, $counts['guests']);
     }
 
-    public function test_xenforos_own_counts_are_used_when_the_option_is_off()
+    public function test_xenforos_own_counts_are_used_when_the_option_is_off() : void
     {
         $this->setOption('knownbotsShowBotStats', false);
         $this->seedSession('a-robot', 0, 'testbot');
@@ -38,7 +38,7 @@ class SessionActivityCountsTest extends TestCase
         $this->assertArrayHasKey('total', $counts);
     }
 
-    public function test_a_robot_is_counted_in_neither_the_total_nor_the_guests()
+    public function test_a_robot_is_counted_in_neither_the_total_nor_the_guests() : void
     {
         $this->setOption('knownbotsShowBotStats', true);
         $this->seedSession('a-guest', 0, '');
@@ -56,7 +56,7 @@ class SessionActivityCountsTest extends TestCase
         $this->assertGreaterThanOrEqual(1, $counts['robots']);
     }
 
-    public function test_an_expired_session_is_not_counted()
+    public function test_an_expired_session_is_not_counted() : void
     {
         $this->setOption('knownbotsShowBotStats', true);
         $before = (int) $this->repo()->getOnlineCounts()['robots'];

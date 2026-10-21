@@ -26,7 +26,7 @@ class CronTest extends TestCase
         });
     }
 
-    public function test_the_fetch_cron_does_nothing_when_fetching_is_disabled()
+    public function test_the_fetch_cron_does_nothing_when_fetching_is_disabled() : void
     {
         $this->setOption('knownbotsFetchNewBots', false);
         $this->mock('knownbots.api', Api::class, function ($mock)
@@ -37,7 +37,7 @@ class CronTest extends TestCase
         FetchBots::fetchBots();
     }
 
-    public function test_the_fetch_cron_fetches_when_enabled()
+    public function test_the_fetch_cron_fetches_when_enabled() : void
     {
         $this->setOption('knownbotsFetchNewBots', true);
         $this->mock('knownbots.api', Api::class, function ($mock)
@@ -49,7 +49,7 @@ class CronTest extends TestCase
         $this->assertNoExceptionsLogged();
     }
 
-    public function test_a_server_error_is_a_warning_rather_than_an_error_log_entry()
+    public function test_a_server_error_is_a_warning_rather_than_an_error_log_entry() : void
     {
         $this->setOption('knownbotsFetchNewBots', true);
         $this->mock('knownbots.api', Api::class, function ($mock)
@@ -63,7 +63,7 @@ class CronTest extends TestCase
         $this->assertNoExceptionsLogged();
     }
 
-    public function test_any_other_api_failure_reaches_the_error_log()
+    public function test_any_other_api_failure_reaches_the_error_log() : void
     {
         $this->setOption('knownbotsFetchNewBots', true);
         $this->mock('knownbots.api', Api::class, function ($mock)
@@ -76,7 +76,7 @@ class CronTest extends TestCase
         $this->assertExceptionLogged(CustomerException::class, 1);
     }
 
-    public function test_the_send_cron_stops_when_storing_is_disabled()
+    public function test_the_send_cron_stops_when_storing_is_disabled() : void
     {
         $this->setOption('knownbotsStoreUserAgents', ['enabled' => false, 'days' => 90]);
         $this->mockRepository('Hampel\KnownBots:Agent', function ($mock)
@@ -87,7 +87,7 @@ class CronTest extends TestCase
         SendAgents::send();
     }
 
-    public function test_the_send_cron_stops_when_neither_sending_nor_emailing_is_enabled()
+    public function test_the_send_cron_stops_when_neither_sending_nor_emailing_is_enabled() : void
     {
         $this->storingEnabled();
         $this->setOption('knownbotsSendUserAgents', ['enabled' => false, 'validation_token' => '', 'api_token' => '']);
@@ -100,7 +100,7 @@ class CronTest extends TestCase
         SendAgents::send();
     }
 
-    public function test_the_send_cron_marks_nothing_when_there_is_nothing_to_send()
+    public function test_the_send_cron_marks_nothing_when_there_is_nothing_to_send() : void
     {
         $this->storingEnabled();
         $this->emailOnly();
@@ -113,7 +113,7 @@ class CronTest extends TestCase
         SendAgents::send();
     }
 
-    public function test_the_send_cron_emails_the_agents_and_marks_them_sent()
+    public function test_the_send_cron_emails_the_agents_and_marks_them_sent() : void
     {
         $this->fakesMail();
         $this->storingEnabled();
@@ -129,7 +129,7 @@ class CronTest extends TestCase
         $this->assertMailSentTimes(1);
     }
 
-    public function test_the_send_cron_does_not_mark_agents_sent_when_the_api_refuses_them()
+    public function test_the_send_cron_does_not_mark_agents_sent_when_the_api_refuses_them() : void
     {
         $this->storingEnabled();
         $this->setOption('knownbotsSendUserAgents', ['enabled' => true, 'validation_token' => 'v', 'api_token' => 'a']);
@@ -150,7 +150,7 @@ class CronTest extends TestCase
         SendAgents::send();
     }
 
-    public function test_the_purge_cron_does_nothing_when_retention_is_set_to_never()
+    public function test_the_purge_cron_does_nothing_when_retention_is_set_to_never() : void
     {
         $this->setOption('knownbotsStoreUserAgents', ['enabled' => true, 'days' => 0]);
         $this->mockRepository('Hampel\KnownBots:Agent', function ($mock)
@@ -161,7 +161,7 @@ class CronTest extends TestCase
         SendAgents::purgeAgents();
     }
 
-    public function test_the_purge_cron_purges_to_the_configured_retention()
+    public function test_the_purge_cron_purges_to_the_configured_retention() : void
     {
         $this->setOption('knownbotsStoreUserAgents', ['enabled' => true, 'days' => 45]);
         $this->mockRepository('Hampel\KnownBots:Agent', function ($mock)

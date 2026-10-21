@@ -11,13 +11,13 @@ use Tests\TestCase;
 class PayloadValidationTest extends TestCase
 {
     #[DataProvider('validPayloads')]
-    public function test_accepts_a_well_formed_payload(array $payload)
+    public function test_accepts_a_well_formed_payload(array $payload) : void
     {
         $this->assertTrue($this->isValid($payload));
     }
 
     #[DataProvider('invalidPayloads')]
-    public function test_rejects_a_malformed_payload(array $payload)
+    public function test_rejects_a_malformed_payload(array $payload) : void
     {
         $this->assertFalse($this->isValid($payload));
     }

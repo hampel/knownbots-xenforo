@@ -17,12 +17,12 @@ class SecretsDeclarationTest extends TestCase
 
     private const CREDENTIAL = '/key|token|secret|password|webhook/i';
 
-    public function test_it_declares_this_add_on_only()
+    public function test_it_declares_this_add_on_only() : void
     {
         $this->assertSame(['Hampel/KnownBots'], array_keys($this->declarations()));
     }
 
-    public function test_every_declared_secret_is_an_option_this_add_on_has()
+    public function test_every_declared_secret_is_an_option_this_add_on_has() : void
     {
         $problems = [];
         foreach ($this->declared()['options'] AS $path)
@@ -45,7 +45,7 @@ class SecretsDeclarationTest extends TestCase
         $this->assertSame([], $problems);
     }
 
-    public function test_an_option_or_member_that_reads_like_a_credential_is_declared_or_decided()
+    public function test_an_option_or_member_that_reads_like_a_credential_is_declared_or_decided() : void
     {
         $decided = array_merge(self::NOT_SECRETS, $this->declared()['options']);
 
@@ -71,7 +71,7 @@ class SecretsDeclarationTest extends TestCase
         $this->assertSame([], $undecided, 'declare each as a secret, or add it to NOT_SECRETS');
     }
 
-    public function test_the_declared_config_keys_are_the_ones_the_add_on_reads()
+    public function test_the_declared_config_keys_are_the_ones_the_add_on_reads() : void
     {
         // claiming a key is what gets its value shown, so both are listed even though neither
         // holds a credential; the add-on reads no other config key
@@ -79,7 +79,7 @@ class SecretsDeclarationTest extends TestCase
         $this->assertSame([[], []], array_values($this->declared()['config']));
     }
 
-    public function test_the_declared_token_members_are_where_the_add_on_reads_them()
+    public function test_the_declared_token_members_are_where_the_add_on_reads_them() : void
     {
         $this->setOption('knownbotsSendUserAgents', [
             'enabled' => true,

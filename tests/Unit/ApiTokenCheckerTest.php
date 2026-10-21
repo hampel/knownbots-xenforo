@@ -26,7 +26,7 @@ class ApiTokenCheckerTest extends TestCase
         $this->api = $this->mock('knownbots.api', Api::class);
     }
 
-    public function test_returns_the_domain_the_token_belongs_to()
+    public function test_returns_the_domain_the_token_belongs_to() : void
     {
         $this->api->expects('checkApiToken')->with('old-token')->once()->andReturns(['domain' => 'www.example.com']);
         $this->api->expects('validate')->never();
@@ -34,14 +34,14 @@ class ApiTokenCheckerTest extends TestCase
         $this->assertSame('www.example.com', $this->checker()->checkToken());
     }
 
-    public function test_returns_an_empty_domain_when_none_is_reported()
+    public function test_returns_an_empty_domain_when_none_is_reported() : void
     {
         $this->api->expects('checkApiToken')->once()->andReturns([]);
 
         $this->assertSame('', $this->checker()->checkToken());
     }
 
-    public function test_a_401_is_final_unless_asked_to_revalidate()
+    public function test_a_401_is_final_unless_asked_to_revalidate() : void
     {
         $this->api->expects('checkApiToken')->once()->andThrow($this->unauthorized());
         $this->api->expects('validate')->never();
@@ -51,7 +51,7 @@ class ApiTokenCheckerTest extends TestCase
         $this->assertExceptionLogged(UnauthorizedException::class, 1);
     }
 
-    public function test_revalidates_stores_the_new_token_and_rechecks_when_asked()
+    public function test_revalidates_stores_the_new_token_and_rechecks_when_asked() : void
     {
         $this->api->expects('checkApiToken')->with('old-token')->once()->andThrow($this->unauthorized());
         $this->api->expects('validate')->with('licence-token')->once()->andReturns('new-token');

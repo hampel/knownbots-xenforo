@@ -43,7 +43,7 @@ class SetupUpgradeCleanUpTest extends TestCase
     }
 
     #[DataProvider('xenforoVersions')]
-    public function test_the_file_clean_up_is_queued_only_from_xenforo_2_3(int $versionId, bool $expected)
+    public function test_the_file_clean_up_is_queued_only_from_xenforo_2_3(int $versionId, bool $expected) : void
     {
         $this->setStaticProperty(\XF::class, 'versionId', $versionId);
 
@@ -69,7 +69,7 @@ class SetupUpgradeCleanUpTest extends TestCase
         ];
     }
 
-    public function test_the_crons_are_still_randomised_on_2_2()
+    public function test_the_crons_are_still_randomised_on_2_2() : void
     {
         $this->setStaticProperty(\XF::class, 'versionId', 2021770);
         $this->setRunTime('hampelKnownBotsFetchBots', 99, 99);

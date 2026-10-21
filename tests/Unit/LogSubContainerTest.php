@@ -85,7 +85,7 @@ class LogSubContainerTest extends TestCase
         return new Log($this->app()->container(), $this->app());
     }
 
-    public function test_resolves_a_null_logger_when_the_logging_add_on_is_absent()
+    public function test_resolves_a_null_logger_when_the_logging_add_on_is_absent() : void
     {
         $this->assertFalse(
             $this->app()->container()->offsetExists('monolog'),
@@ -95,7 +95,7 @@ class LogSubContainerTest extends TestCase
         $this->assertInstanceOf(NullLogger::class, $this->subContainer()['log']);
     }
 
-    public function test_logging_without_the_logging_add_on_throws_nothing()
+    public function test_logging_without_the_logging_add_on_throws_nothing() : void
     {
         $log = $this->subContainer();
 
@@ -113,7 +113,7 @@ class LogSubContainerTest extends TestCase
         $this->assertInstanceOf(NullLogger::class, $log['log']);
     }
 
-    public function test_asks_for_a_channel_through_the_5x_interface_when_it_is_offered()
+    public function test_asks_for_a_channel_through_the_5x_interface_when_it_is_offered() : void
     {
         $recorder = $this->recorder();
         $monolog = $this->swap('monolog', $this->fiveX($recorder));
@@ -124,7 +124,7 @@ class LogSubContainerTest extends TestCase
         $this->assertSame([['channel', 'knownbots']], $monolog->asked);
     }
 
-    public function test_falls_back_to_newChannel_on_the_older_logging_add_on()
+    public function test_falls_back_to_newChannel_on_the_older_logging_add_on() : void
     {
         $recorder = $this->recorder();
         $monolog = $this->swap('monolog', $this->fourX($recorder));
@@ -135,7 +135,7 @@ class LogSubContainerTest extends TestCase
         $this->assertSame([['newChannel', 'knownbots']], $monolog->asked);
     }
 
-    public function test_the_channel_is_named_knownbots_on_both_interfaces()
+    public function test_the_channel_is_named_knownbots_on_both_interfaces() : void
     {
         // forum owners target a channel by name in config.php, so the name is a published
         // interface and renaming it would silently detach whatever they have set
@@ -148,7 +148,7 @@ class LogSubContainerTest extends TestCase
         }
     }
 
-    public function test_every_level_reaches_the_logger_with_its_message_and_context()
+    public function test_every_level_reaches_the_logger_with_its_message_and_context() : void
     {
         $recorder = $this->recorder();
         $this->swap('monolog', $this->fiveX($recorder));

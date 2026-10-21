@@ -56,7 +56,7 @@ class AgentReprocessTest extends TestCase
         });
     }
 
-    public function test_reprocessing_deletes_an_ordinary_browser_stored_as_unidentified()
+    public function test_reprocessing_deletes_an_ordinary_browser_stored_as_unidentified() : void
     {
         // exactly what an XF1-takeover forum accumulated: a real browser, no robot key
         $this->repo()->addUserAgent(self::BROWSER, null);
@@ -67,7 +67,7 @@ class AgentReprocessTest extends TestCase
         $this->assertDatabaseMissing(self::TABLE, ['user_agent' => self::BROWSER]);
     }
 
-    public function test_reprocessing_promotes_an_agent_now_recognised_as_a_bot()
+    public function test_reprocessing_promotes_an_agent_now_recognised_as_a_bot() : void
     {
         $this->repo()->addUserAgent(self::BOT, null);
 
@@ -76,7 +76,7 @@ class AgentReprocessTest extends TestCase
         $this->assertDatabaseHas(self::TABLE, ['user_agent' => self::BOT, 'robot_key' => 'foobot']);
     }
 
-    public function test_reprocessing_deletes_an_agent_now_matching_an_ignored_rule()
+    public function test_reprocessing_deletes_an_agent_now_matching_an_ignored_rule() : void
     {
         $this->repo()->addUserAgent(self::IGNORED, null);
 
@@ -85,7 +85,7 @@ class AgentReprocessTest extends TestCase
         $this->assertDatabaseMissing(self::TABLE, ['user_agent' => self::IGNORED]);
     }
 
-    public function test_the_three_outcomes_together_leave_only_the_bot()
+    public function test_the_three_outcomes_together_leave_only_the_bot() : void
     {
         $this->repo()->addUserAgent(self::BROWSER, null);
         $this->repo()->addUserAgent(self::BOT, null);

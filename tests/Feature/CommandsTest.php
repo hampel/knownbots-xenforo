@@ -74,7 +74,7 @@ class CommandsTest extends TestCase
 
     // ---------------------------------------------------------------- config
 
-    public function test_config_shows_each_setting_and_where_it_comes_from()
+    public function test_config_shows_each_setting_and_where_it_comes_from() : void
     {
         // the endpoint value comes from the client; the (config.php) label comes from the key
         // being set at all, which is the distinction the line exists to draw
@@ -92,7 +92,7 @@ class CommandsTest extends TestCase
         $this->assertMatchesRegularExpression('/API token \.+ not set/', $output);
     }
 
-    public function test_config_says_a_credential_is_set_without_printing_it()
+    public function test_config_says_a_credential_is_set_without_printing_it() : void
     {
         $this->setOption('knownbotsSendUserAgents', [
             'enabled' => true,
@@ -109,7 +109,7 @@ class CommandsTest extends TestCase
         $this->assertStringNotContainsString('made-up-api-token', $output);
     }
 
-    public function test_config_reports_a_stored_token_while_sending_is_off()
+    public function test_config_reports_a_stored_token_while_sending_is_off() : void
     {
         // validationToken() and apiToken() answer null while the option is disabled, so reading
         // through them would report "not set" for a token that is sitting right there
@@ -125,7 +125,7 @@ class CommandsTest extends TestCase
         $this->assertMatchesRegularExpression('/validation token \.+ set/', $output);
     }
 
-    public function test_config_writes_and_sends_nothing()
+    public function test_config_writes_and_sends_nothing() : void
     {
         $this->mock('knownbots.api', Api::class, function ($mock)
         {
@@ -151,7 +151,7 @@ class CommandsTest extends TestCase
 
     // -------------------------------------------------------------- validate
 
-    public function test_validate_passes_on_a_healthy_forum()
+    public function test_validate_passes_on_a_healthy_forum() : void
     {
         [$code, $output] = $this->invoke(new Validate(), ['--unattended' => true]);
 
@@ -165,7 +165,7 @@ class CommandsTest extends TestCase
         $this->assertMatchesRegularExpression('/\[ ok \] cache is current/', $output);
     }
 
-    public function test_validate_unattended_skips_the_api_check_and_sends_nothing()
+    public function test_validate_unattended_skips_the_api_check_and_sends_nothing() : void
     {
         $this->setOption('knownbotsSendUserAgents', [
             'enabled' => true, 'validation_token' => 'made-up-token', 'api_token' => 'made-up-api-token',
@@ -187,7 +187,7 @@ class CommandsTest extends TestCase
         $this->assertMailNotSent();
     }
 
-    public function test_the_api_token_check_runs_by_default_and_reports_what_the_api_said()
+    public function test_the_api_token_check_runs_by_default_and_reports_what_the_api_said() : void
     {
         $this->setOption('knownbotsSendUserAgents', [
             'enabled' => true, 'validation_token' => 'made-up-token', 'api_token' => 'made-up-api-token',
@@ -208,7 +208,7 @@ class CommandsTest extends TestCase
      * A refused token is a failure, and it must not be repaired: revalidation writes a new token
      * into the options, and a command that reports on the configuration does not change it.
      */
-    public function test_a_refused_api_token_fails_without_revalidating()
+    public function test_a_refused_api_token_fails_without_revalidating() : void
     {
         $this->setOption('knownbotsSendUserAgents', [
             'enabled' => true, 'validation_token' => 'made-up-token', 'api_token' => 'made-up-api-token',
@@ -227,7 +227,7 @@ class CommandsTest extends TestCase
         $this->assertStringContainsString('Validation failed', $output);
     }
 
-    public function test_a_missing_payload_fails()
+    public function test_a_missing_payload_fails() : void
     {
         $this->mockFs('internal-data', function ($mock)
         {
@@ -242,7 +242,7 @@ class CommandsTest extends TestCase
         $this->assertStringContainsString('[ ok ] code cache', $output);
     }
 
-    public function test_a_payload_the_add_on_refuses_fails()
+    public function test_a_payload_the_add_on_refuses_fails() : void
     {
         $this->mockApi([]); // loadBots() answers [] for a payload that fails the version checks
 
@@ -256,7 +256,7 @@ class CommandsTest extends TestCase
      * Detection reads only the code cache, so a payload that never reached it leaves the forum
      * running stock XenForo detection - which looks exactly like the add-on working.
      */
-    public function test_a_code_cache_that_was_not_built_fails()
+    public function test_a_code_cache_that_was_not_built_fails() : void
     {
         unset($this->cacheData['browsers'], $this->cacheData['complex']);
         $this->mockCache();
@@ -268,7 +268,7 @@ class CommandsTest extends TestCase
         $this->assertStringContainsString('known-bots:load', $output);
     }
 
-    public function test_a_cache_built_from_a_different_payload_warns()
+    public function test_a_cache_built_from_a_different_payload_warns() : void
     {
         $this->mockCache($this->built - 86400 * 30);
 
@@ -280,7 +280,7 @@ class CommandsTest extends TestCase
         $this->assertMatchesRegularExpression('/\[warn\] cache is current +the code cache was built from a different payload/', $output);
     }
 
-    public function test_definitions_that_have_stopped_arriving_warn()
+    public function test_definitions_that_have_stopped_arriving_warn() : void
     {
         $this->built = \XF::$time - 86400 * 1000;
         $this->mockApi();
@@ -298,7 +298,7 @@ class CommandsTest extends TestCase
      * lowercase", as its own comment says - so one capital letter in a payload silently removes
      * that bot from detection, with every count and every screen still reporting it as present.
      */
-    public function test_a_known_bot_that_is_not_detected_fails()
+    public function test_a_known_bot_that_is_not_detected_fails() : void
     {
         $this->cacheData['maps'] = ['ExampleBot' => 'example-bot'];
         $this->mockCache();
@@ -313,7 +313,7 @@ class CommandsTest extends TestCase
         );
     }
 
-    public function test_a_browser_the_definitions_do_not_recognise_warns()
+    public function test_a_browser_the_definitions_do_not_recognise_warns() : void
     {
         $this->cacheData['browsers'] = ['NothingLikeAChromeUserAgent'];
         $this->mockCache();
@@ -333,7 +333,7 @@ class CommandsTest extends TestCase
      * development copy of this add-on deleted the purge entry outright, and no screen in the admin
      * control panel says that an entry which should exist is gone.
      */
-    public function test_a_missing_cron_entry_fails()
+    public function test_a_missing_cron_entry_fails() : void
     {
         $db = $this->app()->db();
         $this->assertTrue($db->inTransaction(), 'not inside a transaction - refusing to delete a cron entry');
@@ -348,7 +348,7 @@ class CommandsTest extends TestCase
         $this->assertStringContainsString('[ ok ] fetch new bots', $output);
     }
 
-    public function test_an_inactive_cron_entry_warns()
+    public function test_an_inactive_cron_entry_warns() : void
     {
         $db = $this->app()->db();
         $this->assertTrue($db->inTransaction(), 'not inside a transaction - refusing to change a cron entry');
@@ -360,7 +360,7 @@ class CommandsTest extends TestCase
         $this->assertMatchesRegularExpression('/\[warn\] send user agents +the cron entry is not active/', $output);
     }
 
-    public function test_fetching_turned_off_warns_that_the_definitions_will_never_change()
+    public function test_fetching_turned_off_warns_that_the_definitions_will_never_change() : void
     {
         $this->setOption('knownbotsFetchNewBots', false);
 
@@ -372,7 +372,7 @@ class CommandsTest extends TestCase
 
     // --------------------------------------------------------------- storage
 
-    public function test_retention_of_zero_warns_that_nothing_is_ever_purged()
+    public function test_retention_of_zero_warns_that_nothing_is_ever_purged() : void
     {
         $this->setOption('knownbotsStoreUserAgents', ['enabled' => true, 'days' => 0]);
 
@@ -382,7 +382,7 @@ class CommandsTest extends TestCase
         $this->assertMatchesRegularExpression('/\[warn\] retention +0 - stored user agents are never purged/', $output);
     }
 
-    public function test_storing_turned_off_skips_the_table_checks()
+    public function test_storing_turned_off_skips_the_table_checks() : void
     {
         $this->setOption('knownbotsStoreUserAgents', ['enabled' => false, 'days' => 90]);
 
@@ -394,7 +394,7 @@ class CommandsTest extends TestCase
 
     // ----------------------------------------------------------------- email
 
-    public function test_an_email_list_with_no_valid_address_fails()
+    public function test_an_email_list_with_no_valid_address_fails() : void
     {
         $this->setOption('knownbotsEmailUserAgents', ['enabled' => true, 'email' => 'not-an-address, nor-this-one']);
 
@@ -405,7 +405,7 @@ class CommandsTest extends TestCase
         $this->assertMailNotSent();
     }
 
-    public function test_an_email_list_with_one_bad_address_warns_and_names_it()
+    public function test_an_email_list_with_one_bad_address_warns_and_names_it() : void
     {
         $this->setOption('knownbotsEmailUserAgents', [
             'enabled' => true, 'email' => 'bots@example.test; not-an-address',
@@ -420,7 +420,7 @@ class CommandsTest extends TestCase
 
     // ------------------------------------------------------------------- API
 
-    public function test_sending_without_a_validation_token_fails()
+    public function test_sending_without_a_validation_token_fails() : void
     {
         $this->setOption('knownbotsSendUserAgents', ['enabled' => true, 'validation_token' => '', 'api_token' => '']);
 
@@ -430,7 +430,7 @@ class CommandsTest extends TestCase
         $this->assertMatchesRegularExpression('/\[fail\] validation token +not set, so a token can never be issued/', $output);
     }
 
-    public function test_the_development_config_overrides_warn()
+    public function test_the_development_config_overrides_warn() : void
     {
         $this->setConfig('knownBotsApi', 'http://bots.example.test/api');
         $this->setConfig('knownBotsDomain', 'https://licensed.example.test/');
@@ -447,7 +447,7 @@ class CommandsTest extends TestCase
      * No check may end the run: a validation that stops at its first problem hides the rest, on
      * the one occasion the whole list was wanted.
      */
-    public function test_a_check_that_throws_does_not_end_the_run()
+    public function test_a_check_that_throws_does_not_end_the_run() : void
     {
         $this->mock('knownbots.api', Api::class, function ($mock)
         {

@@ -28,7 +28,7 @@ class ParseLogsTest extends TestCase
         parent::tearDown();
     }
 
-    public function test_a_blank_line_is_skipped_rather_than_ending_the_parse()
+    public function test_a_blank_line_is_skipped_rather_than_ending_the_parse() : void
     {
         // the loop once tested the trimmed line itself, so the first blank line ended the read and
         // every request after it went unexamined

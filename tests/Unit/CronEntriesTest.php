@@ -13,7 +13,7 @@ use Tests\TestCase;
  */
 class CronEntriesTest extends TestCase
 {
-    public function test_the_declared_cron_entries_are_the_ones_this_add_on_ships()
+    public function test_the_declared_cron_entries_are_the_ones_this_add_on_ships() : void
     {
         $shipped = [];
         foreach (glob(dirname(__DIR__, 2) . '/_output/cron_entries/*.json') ?: [] AS $file)
@@ -32,7 +32,7 @@ class CronEntriesTest extends TestCase
         $this->assertSame($shipped, $declared);
     }
 
-    public function test_every_declared_cron_entry_has_a_label_a_reader_can_act_on()
+    public function test_every_declared_cron_entry_has_a_label_a_reader_can_act_on() : void
     {
         $problems = [];
         foreach (Config::CRON_ENTRIES AS $entryId => $label)

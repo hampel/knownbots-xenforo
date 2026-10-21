@@ -38,7 +38,7 @@ class AdminToolsTest extends TestCase
         $this->asKnownBotsAdmin();
     }
 
-    public function test_the_known_bots_list_renders_for_an_administrator_with_the_permission()
+    public function test_the_known_bots_list_renders_for_an_administrator_with_the_permission() : void
     {
         $this->withBotData();
         $this->cache->expects('getLastChecked')->once()->andReturns(1234567890);
@@ -52,7 +52,7 @@ class AdminToolsTest extends TestCase
     }
 
     #[DataProvider('permissionGatedRoutes')]
-    public function test_an_administrator_without_the_permission_is_refused(string $route)
+    public function test_an_administrator_without_the_permission_is_refused(string $route) : void
     {
         $this->actingAsMember(['is_admin' => true]);   // an administrator, but not this permission
 
@@ -70,7 +70,7 @@ class AdminToolsTest extends TestCase
         ];
     }
 
-    public function test_the_bot_markdown_tool_renders()
+    public function test_the_bot_markdown_tool_renders() : void
     {
         $this->withBotData();
         $this->cache->expects('getLastChecked')->once()->andReturns(1234567890);
@@ -82,7 +82,7 @@ class AdminToolsTest extends TestCase
         $this->assertArrayHasKey('foo', $this->replyParam($reply, 'bots'));
     }
 
-    public function test_the_detect_tool_opens_with_nothing_detected()
+    public function test_the_detect_tool_opens_with_nothing_detected() : void
     {
 
         $reply = $this->dispatch('tools/hampel-knownbots-detect', 'admin');
@@ -93,7 +93,7 @@ class AdminToolsTest extends TestCase
         $this->assertSame('', $this->replyParam($reply, 'useragent'));
     }
 
-    public function test_the_detect_tool_reports_a_known_bot()
+    public function test_the_detect_tool_reports_a_known_bot() : void
     {
         $this->cache->allows('loadBotData')->with('maps')->andReturns(['baiduspider' => 'baidu']);
         $this->cache->allows('loadBotData')->with('bots')->andReturns(['baidu' => ['title' => 'Baidu', 'link' => 'http://www.baidu.com/search/spider.htm']]);
@@ -105,7 +105,7 @@ class AdminToolsTest extends TestCase
         $this->assertSame('Baidu', $this->replyParam($reply, 'botInfo')['title']);
     }
 
-    public function test_the_detect_tool_reports_a_real_browser()
+    public function test_the_detect_tool_reports_a_real_browser() : void
     {
         $this->cache->allows('loadBotData')->with('maps')->andReturns(['nomatch-xyz' => 'nomatch']);
         $this->cache->allows('loadBotData')->with('browsers')->andReturns([
@@ -118,7 +118,7 @@ class AdminToolsTest extends TestCase
         $this->assertSame('browser', $this->replyParam($reply, 'status'));
     }
 
-    public function test_the_detect_tool_reports_an_ignored_agent()
+    public function test_the_detect_tool_reports_an_ignored_agent() : void
     {
         $this->cache->allows('loadBotData')->with('maps')->andReturns(['nomatch-xyz' => 'nomatch']);
         $this->cache->allows('loadBotData')->with('ignored')->andReturns(['^Java/\\d']);
@@ -127,7 +127,7 @@ class AdminToolsTest extends TestCase
         $this->assertSame('ignored', $this->replyParam($this->detect('Java/1.8.0_292'), 'status'));
     }
 
-    public function test_the_detect_tool_reports_an_agent_it_cannot_place()
+    public function test_the_detect_tool_reports_an_agent_it_cannot_place() : void
     {
         $this->cache->allows('loadBotData')->with('maps')->andReturns(['nomatch-xyz' => 'nomatch']);
         $this->cache->allows('loadBotData')->andReturns([]);
@@ -135,7 +135,7 @@ class AdminToolsTest extends TestCase
         $this->assertSame('unknown', $this->replyParam($this->detect('definitely-not-a-browser/1.0'), 'status'));
     }
 
-    public function test_the_detect_tool_names_a_bot_it_has_no_details_for()
+    public function test_the_detect_tool_names_a_bot_it_has_no_details_for() : void
     {
         $this->cache->allows('loadBotData')->with('maps')->andReturns(['mysterybot' => 'mystery']);
         $this->cache->allows('loadBotData')->andReturns([]);
@@ -146,7 +146,7 @@ class AdminToolsTest extends TestCase
         $this->assertSame(['title' => 'mystery', 'link' => ''], $this->replyParam($reply, 'botInfo'));
     }
 
-    public function test_fetching_bots_reports_what_the_api_returned()
+    public function test_fetching_bots_reports_what_the_api_returned() : void
     {
         $this->mock('knownbots.api', Api::class, function ($mock)
         {
@@ -162,7 +162,7 @@ class AdminToolsTest extends TestCase
         $this->assertReplyIsMessage($reply);
     }
 
-    public function test_fetching_bots_reports_nothing_new_rather_than_failing()
+    public function test_fetching_bots_reports_nothing_new_rather_than_failing() : void
     {
         $this->mock('knownbots.api', Api::class, function ($mock)
         {
@@ -172,7 +172,7 @@ class AdminToolsTest extends TestCase
         $this->assertReplyIsMessage($this->dispatch('tools/hampel-knownbots-fetch', 'admin'));
     }
 
-    public function test_fetching_bots_reports_an_api_failure_as_a_message_rather_than_an_error()
+    public function test_fetching_bots_reports_an_api_failure_as_a_message_rather_than_an_error() : void
     {
         $this->mock('knownbots.api', Api::class, function ($mock)
         {
@@ -182,7 +182,7 @@ class AdminToolsTest extends TestCase
         $this->assertReplyIsMessage($this->dispatch('tools/hampel-knownbots-fetch', 'admin'));
     }
 
-    public function test_clearing_user_agents_reports_the_row_count()
+    public function test_clearing_user_agents_reports_the_row_count() : void
     {
         $this->mockRepository('Hampel\KnownBots:Agent', function ($mock)
         {
@@ -192,7 +192,7 @@ class AdminToolsTest extends TestCase
         $this->assertReplyIsMessage($this->callAction(self::CONTROLLER, 'HampelKnownBotsClear', 'admin'));
     }
 
-    public function test_purging_user_agents_reports_the_row_count()
+    public function test_purging_user_agents_reports_the_row_count() : void
     {
         $this->setOption('knownbotsStoreUserAgents', ['enabled' => true, 'days' => 90]);
         $this->mockRepository('Hampel\KnownBots:Agent', function ($mock)
@@ -203,7 +203,7 @@ class AdminToolsTest extends TestCase
         $this->assertReplyIsMessage($this->callAction(self::CONTROLLER, 'HampelKnownBotsPurge', 'admin'));
     }
 
-    public function test_purging_says_so_when_the_retention_period_is_zero()
+    public function test_purging_says_so_when_the_retention_period_is_zero() : void
     {
         // zero days means "never purge", which the options offer and the README documents. The
         // action used to return nothing at all here, leaving XenForo with no reply to render
@@ -219,7 +219,7 @@ class AdminToolsTest extends TestCase
         $this->assertStringContainsString('not automatically purged', (string) $reply->getMessage());
     }
 
-    public function test_sending_reports_when_there_is_nothing_to_send()
+    public function test_sending_reports_when_there_is_nothing_to_send() : void
     {
         $this->mockRepository('Hampel\KnownBots:Agent', function ($mock)
         {
@@ -230,7 +230,7 @@ class AdminToolsTest extends TestCase
         $this->assertReplyIsMessage($this->callAction(self::CONTROLLER, 'HampelKnownBotsSend', 'admin'));
     }
 
-    public function test_sending_by_email_marks_the_agents_sent()
+    public function test_sending_by_email_marks_the_agents_sent() : void
     {
         $this->fakesMail();
         $this->setOption('knownbotsEmailUserAgents', ['enabled' => true, 'email' => 'admin@example.com']);

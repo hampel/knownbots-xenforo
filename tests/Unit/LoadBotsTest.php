@@ -14,7 +14,7 @@ use Tests\TestCase;
 class LoadBotsTest extends TestCase
 {
     #[DataProvider('unusableFiles')]
-    public function test_load_bots_returns_nothing_for_a_file_without_a_valid_payload(string $contents)
+    public function test_load_bots_returns_nothing_for_a_file_without_a_valid_payload(string $contents) : void
     {
         $this->fileHolds($contents);
 
@@ -32,7 +32,7 @@ class LoadBotsTest extends TestCase
         ];
     }
 
-    public function test_load_bots_returns_a_valid_payload_intact()
+    public function test_load_bots_returns_a_valid_payload_intact() : void
     {
         $payload = [
             'version' => 3,
@@ -48,7 +48,7 @@ class LoadBotsTest extends TestCase
         $this->assertSame($payload, $this->app()['knownbots.api']->loadBots());
     }
 
-    public function test_the_load_command_refuses_a_file_without_a_valid_payload()
+    public function test_the_load_command_refuses_a_file_without_a_valid_payload() : void
     {
         $this->fileHolds('{"version":3,"built":');
 

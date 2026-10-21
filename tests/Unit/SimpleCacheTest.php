@@ -19,7 +19,7 @@ class SimpleCacheTest extends TestCase
 		$this->cache = new SimpleCache($this->app()->simpleCache()->getSet('foo'));
 	}
 
-	public function test_cache()
+	public function test_cache() : void
     {
         $this->cache->setValue('abc', 123);
 

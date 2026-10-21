@@ -41,7 +41,7 @@ class SetupSeedsBotListTest extends TestCase
         });
     }
 
-    public function test_an_upgrade_seeds_the_bot_list_when_nothing_has_ever_written_it()
+    public function test_an_upgrade_seeds_the_bot_list_when_nothing_has_ever_written_it() : void
     {
         $this->fileIsAbsent();
 
@@ -57,7 +57,7 @@ class SetupSeedsBotListTest extends TestCase
         $this->invokePostUpgrade();
     }
 
-    public function test_an_upgrade_leaves_a_bot_list_that_is_already_there_alone()
+    public function test_an_upgrade_leaves_a_bot_list_that_is_already_there_alone() : void
     {
         $this->fileIsPresent();
 
@@ -73,7 +73,7 @@ class SetupSeedsBotListTest extends TestCase
         $this->invokePostUpgrade();
     }
 
-    public function test_a_bot_list_that_could_not_be_loaded_is_reported()
+    public function test_a_bot_list_that_could_not_be_loaded_is_reported() : void
     {
         // the API refuses to seed, so the file is still missing when loadBots() runs - the state
         // that used to pass in silence

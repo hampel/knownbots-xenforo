@@ -26,7 +26,7 @@ class ConsoleCommandTest extends TestCase
         });
     }
 
-    public function test_the_bot_test_command_identifies_a_known_bot()
+    public function test_the_bot_test_command_identifies_a_known_bot() : void
     {
         $this->cache->allows('loadBotData')->with('maps')->andReturns(['baiduspider' => 'baidu']);
         $this->cache->allows('loadBotData')->with('bots')->andReturns(['baidu' => ['title' => 'Baidu', 'link' => 'http://example.com']]);
@@ -39,7 +39,7 @@ class ConsoleCommandTest extends TestCase
         $this->assertStringContainsString('Baidu', $tester->getDisplay());
     }
 
-    public function test_the_bot_test_command_reports_an_unknown_agent()
+    public function test_the_bot_test_command_reports_an_unknown_agent() : void
     {
         $this->cache->allows('loadBotData')->with('maps')->andReturns(['nomatch-xyz' => 'nomatch']);
         $this->cache->allows('loadBotData')->andReturns([]);
@@ -50,7 +50,7 @@ class ConsoleCommandTest extends TestCase
         $this->assertStringContainsString('Unknown user agent', $tester->getDisplay());
     }
 
-    public function test_the_bot_test_command_reports_a_valid_browser()
+    public function test_the_bot_test_command_reports_a_valid_browser() : void
     {
         $this->cache->allows('loadBotData')->with('maps')->andReturns(['nomatch-xyz' => 'nomatch']);
         $this->cache->allows('loadBotData')->with('browsers')->andReturns([
@@ -63,7 +63,7 @@ class ConsoleCommandTest extends TestCase
         $this->assertStringContainsString('valid browser', $tester->getDisplay());
     }
 
-    public function test_the_bot_test_command_reports_an_ignored_agent()
+    public function test_the_bot_test_command_reports_an_ignored_agent() : void
     {
         $this->cache->allows('loadBotData')->with('maps')->andReturns(['nomatch-xyz' => 'nomatch']);
         $this->cache->allows('loadBotData')->with('ignored')->andReturns(['^Java/\d']);
@@ -74,7 +74,7 @@ class ConsoleCommandTest extends TestCase
         $this->assertStringContainsString('ignored list', $tester->getDisplay());
     }
 
-    public function test_the_token_check_command_refuses_when_the_api_is_not_configured()
+    public function test_the_token_check_command_refuses_when_the_api_is_not_configured() : void
     {
         $this->setOption('knownbotsSendUserAgents', ['enabled' => false, 'validation_token' => '', 'api_token' => '']);
 
@@ -84,7 +84,7 @@ class ConsoleCommandTest extends TestCase
         $this->assertStringContainsString('API is not configured', $tester->getDisplay());
     }
 
-    public function test_the_token_check_command_reports_the_domain_a_valid_token_belongs_to()
+    public function test_the_token_check_command_reports_the_domain_a_valid_token_belongs_to() : void
     {
         $this->setOption('knownbotsSendUserAgents', [
             'enabled' => true, 'validation_token' => 'licence-token', 'api_token' => 'api-token',

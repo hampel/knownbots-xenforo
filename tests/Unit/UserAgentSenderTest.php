@@ -31,7 +31,7 @@ class UserAgentSenderTest extends TestCase
         $this->api = $this->mock('knownbots.api', Api::class);
     }
 
-    public function test_sends_once_when_the_token_is_accepted()
+    public function test_sends_once_when_the_token_is_accepted() : void
     {
         $this->api->expects('sendUserAgents')->with('old-token', self::AGENTS)->once()->andReturns(['received' => 1]);
         $this->api->expects('validate')->never();
@@ -41,7 +41,7 @@ class UserAgentSenderTest extends TestCase
         $this->assertNoExceptionsLogged();
     }
 
-    public function test_revalidates_stores_the_new_token_and_retries_after_a_401()
+    public function test_revalidates_stores_the_new_token_and_retries_after_a_401() : void
     {
         $this->api->expects('sendUserAgents')->with('old-token', self::AGENTS)->once()->andThrow($this->unauthorized());
         $this->api->expects('validate')->with('licence-token')->once()->andReturns('new-token');
@@ -52,7 +52,7 @@ class UserAgentSenderTest extends TestCase
         $this->assertNoExceptionsLogged();
     }
 
-    public function test_a_second_401_is_final()
+    public function test_a_second_401_is_final() : void
     {
         $this->api->expects('sendUserAgents')->with('old-token', self::AGENTS)->once()->andThrow($this->unauthorized());
         $this->api->expects('validate')->with('licence-token')->once()->andReturns('new-token');
@@ -67,7 +67,7 @@ class UserAgentSenderTest extends TestCase
         $this->assertExceptionLogged(UnauthorizedException::class, 1);
     }
 
-    public function test_a_failed_revalidation_stops_without_storing_or_retrying()
+    public function test_a_failed_revalidation_stops_without_storing_or_retrying() : void
     {
         $this->api->expects('sendUserAgents')->once()->andThrow($this->unauthorized());
         $this->api->expects('validate')->once()->andThrow(new CustomerException('validating license token', 'Forbidden', 403));
@@ -77,7 +77,7 @@ class UserAgentSenderTest extends TestCase
         $this->assertExceptionLogged(CustomerException::class, 1);
     }
 
-    public function test_any_other_failure_stops_without_revalidating()
+    public function test_any_other_failure_stops_without_revalidating() : void
     {
         $this->api->expects('sendUserAgents')->once()->andThrow(new ServerException('sending user agents', 'Service Unavailable', 503));
         $this->api->expects('validate')->never();

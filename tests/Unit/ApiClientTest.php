@@ -35,7 +35,7 @@ class ApiClientTest extends TestCase
 
     // fetch() ----------------------------------------------------------
 
-    public function test_fetch_returns_the_decoded_payload_on_200()
+    public function test_fetch_returns_the_decoded_payload_on_200() : void
     {
         $payload = ['version' => 3, 'built' => 1700000000, 'maps' => ['foobot' => 'foobot']];
         $this->fakesHttpByUrl([self::BASE . '/v3/bots' => new Response(200, [], json_encode($payload))]);
@@ -43,14 +43,14 @@ class ApiClientTest extends TestCase
         $this->assertSame($payload, $this->client()->fetch(0, true));
     }
 
-    public function test_fetch_returns_null_when_not_modified()
+    public function test_fetch_returns_null_when_not_modified() : void
     {
         $this->fakesHttpByUrl(['*' => new Response(304)]);
 
         $this->assertNull($this->client()->fetch(1700000000));
     }
 
-    public function test_fetch_sends_if_modified_since_unless_forced()
+    public function test_fetch_sends_if_modified_since_unless_forced() : void
     {
         $this->fakesHttpByUrl(['*' => new Response(304)]);
 
@@ -62,21 +62,21 @@ class ApiClientTest extends TestCase
         $this->assertFalse($forced->hasHeader('If-Modified-Since'));
     }
 
-    public function test_fetch_raises_a_server_exception_on_5xx()
+    public function test_fetch_raises_a_server_exception_on_5xx() : void
     {
         $this->fakesHttpByUrl(['*' => new Response(503)]);
 
         $this->assertSame(ServerException::class, $this->thrownBy(fn() => $this->client()->fetch(0, true)));
     }
 
-    public function test_fetch_raises_a_customer_exception_on_4xx()
+    public function test_fetch_raises_a_customer_exception_on_4xx() : void
     {
         $this->fakesHttpByUrl(['*' => new Response(404)]);
 
         $this->assertSame(CustomerException::class, $this->thrownBy(fn() => $this->client()->fetch(0, true)));
     }
 
-    public function test_fetch_raises_a_request_exception_when_the_request_fails()
+    public function test_fetch_raises_a_request_exception_when_the_request_fails() : void
     {
         $this->fakesHttpByUrl([
             '*' => new ConnectException('connection refused', new Request('GET', self::BASE . '/v3/bots')),
@@ -87,7 +87,7 @@ class ApiClientTest extends TestCase
 
     // validate() -------------------------------------------------------
 
-    public function test_validate_returns_the_issued_token_and_sends_the_licence_token_and_domain()
+    public function test_validate_returns_the_issued_token_and_sends_the_licence_token_and_domain() : void
     {
         $this->fakesHttpByUrl([self::BASE . '/v3/validate-customer' => new Response(200, [], '{"token":"issued-token"}')]);
 
@@ -101,21 +101,21 @@ class ApiClientTest extends TestCase
         );
     }
 
-    public function test_validate_returns_an_empty_token_when_none_is_issued()
+    public function test_validate_returns_an_empty_token_when_none_is_issued() : void
     {
         $this->fakesHttpByUrl(['*' => new Response(200, [], '{}')]);
 
         $this->assertSame('', $this->client()->validate('licence-token', 'www.example.com'));
     }
 
-    public function test_validate_raises_a_customer_exception_on_403()
+    public function test_validate_raises_a_customer_exception_on_403() : void
     {
         $this->fakesHttpByUrl(['*' => new Response(403)]);
 
         $this->assertSame(CustomerException::class, $this->thrownBy(fn() => $this->client()->validate('t', 'd')));
     }
 
-    public function test_validate_raises_a_server_exception_on_5xx()
+    public function test_validate_raises_a_server_exception_on_5xx() : void
     {
         $this->fakesHttpByUrl(['*' => new Response(500)]);
 
@@ -124,7 +124,7 @@ class ApiClientTest extends TestCase
 
     // checkApiToken() --------------------------------------------------
 
-    public function test_check_api_token_returns_the_decoded_response_and_sends_a_bearer_token()
+    public function test_check_api_token_returns_the_decoded_response_and_sends_a_bearer_token() : void
     {
         $this->fakesHttpByUrl([self::BASE . '/v3/check-token' => new Response(200, [], '{"domain":"www.example.com"}')]);
 
@@ -134,14 +134,14 @@ class ApiClientTest extends TestCase
         $this->assertSame('Bearer api-token', $request->getHeaderLine('Authorization'));
     }
 
-    public function test_check_api_token_raises_unauthorized_on_401()
+    public function test_check_api_token_raises_unauthorized_on_401() : void
     {
         $this->fakesHttpByUrl(['*' => new Response(401)]);
 
         $this->assertSame(UnauthorizedException::class, $this->thrownBy(fn() => $this->client()->checkApiToken('t')));
     }
 
-    public function test_check_api_token_reports_403_as_a_customer_error_not_unauthorized()
+    public function test_check_api_token_reports_403_as_a_customer_error_not_unauthorized() : void
     {
         // only a 401 makes the callers revalidate, so a 403 must not be reported as one
         $this->fakesHttpByUrl(['*' => new Response(403)]);
@@ -151,7 +151,7 @@ class ApiClientTest extends TestCase
 
     // sendUserAgents() -------------------------------------------------
 
-    public function test_send_user_agents_returns_the_decoded_response()
+    public function test_send_user_agents_returns_the_decoded_response() : void
     {
         $this->fakesHttpByUrl([self::BASE . '/v3/user-agents' => new Response(200, [], '{"received":2}')]);
 
@@ -162,7 +162,7 @@ class ApiClientTest extends TestCase
         $this->assertSame(['agents' => ['A/1.0', 'B/2.0']], json_decode((string) $request->getBody(), true));
     }
 
-    public function test_send_user_agents_drops_invalidly_encoded_agents()
+    public function test_send_user_agents_drops_invalidly_encoded_agents() : void
     {
         $this->fakesHttpByUrl(['*' => new Response(200, [], '{}')]);
 
@@ -175,7 +175,7 @@ class ApiClientTest extends TestCase
         $this->assertSame(['agents' => ['Good/1.0']], json_decode((string) $request->getBody(), true));
     }
 
-    public function test_send_user_agents_raises_unauthorized_on_401()
+    public function test_send_user_agents_raises_unauthorized_on_401() : void
     {
         $this->fakesHttpByUrl(['*' => new Response(401)]);
 

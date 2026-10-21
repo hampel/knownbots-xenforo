@@ -17,7 +17,7 @@ class WidgetRobotStatsTest extends TestCase
         $this->fakesErrors();
     }
 
-    public function test_both_template_modifications_apply()
+    public function test_both_template_modifications_apply() : void
     {
         $this->renderTemplate('public:widget_online_statistics', $this->statisticsParams());
         $this->renderTemplate('public:widget_members_online', $this->membersOnlineParams());
@@ -27,7 +27,7 @@ class WidgetRobotStatsTest extends TestCase
         $this->assertNoTemplateErrors();
     }
 
-    public function test_the_statistics_widget_shows_the_robot_count_when_the_option_is_on()
+    public function test_the_statistics_widget_shows_the_robot_count_when_the_option_is_on() : void
     {
         $this->setOption('knownbotsShowBotStats', true);
 
@@ -38,7 +38,7 @@ class WidgetRobotStatsTest extends TestCase
         $this->assertNoTemplateErrors();
     }
 
-    public function test_the_statistics_widget_omits_the_robot_count_when_the_option_is_off()
+    public function test_the_statistics_widget_omits_the_robot_count_when_the_option_is_off() : void
     {
         $this->setOption('knownbotsShowBotStats', false);
 
@@ -49,7 +49,7 @@ class WidgetRobotStatsTest extends TestCase
         $this->assertNoTemplateErrors();
     }
 
-    public function test_the_members_online_widget_counts_robots_when_the_option_is_on()
+    public function test_the_members_online_widget_counts_robots_when_the_option_is_on() : void
     {
         $this->setOption('knownbotsShowBotStats', true);
 
@@ -60,7 +60,7 @@ class WidgetRobotStatsTest extends TestCase
         $this->assertNoTemplateErrors();
     }
 
-    public function test_the_members_online_widget_omits_robots_when_the_option_is_off()
+    public function test_the_members_online_widget_omits_robots_when_the_option_is_off() : void
     {
         $this->setOption('knownbotsShowBotStats', false);
 
@@ -70,7 +70,7 @@ class WidgetRobotStatsTest extends TestCase
         $this->assertNoTemplateErrors();
     }
 
-    public function test_the_robot_count_comes_from_the_modification_rather_than_the_core_template()
+    public function test_the_robot_count_comes_from_the_modification_rather_than_the_core_template() : void
     {
         $this->setOption('knownbotsShowBotStats', true);
 
@@ -87,7 +87,7 @@ class WidgetRobotStatsTest extends TestCase
         $this->assertNoTemplateErrors();
     }
 
-    public function test_the_members_online_robot_line_comes_from_the_modification()
+    public function test_the_members_online_robot_line_comes_from_the_modification() : void
     {
         $this->setOption('knownbotsShowBotStats', true);
 

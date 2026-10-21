@@ -20,7 +20,7 @@ class SetupCronRandomisingTest extends TestCase
     use UsesDatabaseTransactions;
 
     #[DataProvider('randomisedCrons')]
-    public function test_randomising_a_cron_saves_it_without_writing_development_output(string $method, string $entryId)
+    public function test_randomising_a_cron_saves_it_without_writing_development_output(string $method, string $entryId) : void
     {
         // behave as an install running in development mode does, but record export() instead of
         // writing. isEnabled() must be true: if it were not, the write would be skipped whether

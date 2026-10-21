@@ -19,7 +19,7 @@ class UserAgentMailerTest extends TestCase
         $this->fakesErrors();
     }
 
-    public function test_a_single_address_gets_one_message_with_the_agents_attached()
+    public function test_a_single_address_gets_one_message_with_the_agents_attached() : void
     {
         $this->assertSame(1, $this->mailer('admin@example.com', ['agent-one', 'agent-two'])->mailUserAgents());
 
@@ -33,7 +33,7 @@ class UserAgentMailerTest extends TestCase
     }
 
     #[DataProvider('addressLists')]
-    public function test_each_address_in_a_list_gets_its_own_message(string $list, array $expected)
+    public function test_each_address_in_a_list_gets_its_own_message(string $list, array $expected) : void
     {
         $this->assertSame(count($expected), $this->mailer($list)->mailUserAgents());
 
@@ -52,7 +52,7 @@ class UserAgentMailerTest extends TestCase
         ];
     }
 
-    public function test_an_invalid_entry_is_logged_by_name_and_the_rest_are_still_sent()
+    public function test_an_invalid_entry_is_logged_by_name_and_the_rest_are_still_sent() : void
     {
         $this->assertSame(1, $this->mailer('not-an-address, one@example.com')->mailUserAgents());
 
@@ -61,7 +61,7 @@ class UserAgentMailerTest extends TestCase
     }
 
     #[DataProvider('nothingValid')]
-    public function test_nothing_is_sent_when_no_entry_is_a_valid_address(string $list, int $errors)
+    public function test_nothing_is_sent_when_no_entry_is_a_valid_address(string $list, int $errors) : void
     {
         $this->assertSame(0, $this->mailer($list)->mailUserAgents());
 
@@ -78,7 +78,7 @@ class UserAgentMailerTest extends TestCase
         ];
     }
 
-    public function test_nothing_counts_as_sent_when_the_mail_transport_fails()
+    public function test_nothing_counts_as_sent_when_the_mail_transport_fails() : void
     {
         // a forum whose SMTP is down or misconfigured: XenForo's mailer records the failure and
         // returns false rather than throwing, so the count is what tells the caller nothing went

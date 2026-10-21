@@ -29,7 +29,7 @@ class AgentPurgeTest extends TestCase
         $db->query('DELETE FROM ' . self::TABLE);
     }
 
-    public function test_purge_deletes_agents_older_than_retention_and_keeps_recent_ones()
+    public function test_purge_deletes_agents_older_than_retention_and_keeps_recent_ones() : void
     {
         $this->insertAgent('OldBot/1.0', \XF::$time - 100 * self::DAY);
         $this->insertAgent('RecentBot/1.0', \XF::$time - 10 * self::DAY);
@@ -41,7 +41,7 @@ class AgentPurgeTest extends TestCase
         $this->assertDatabaseHas(self::TABLE, ['user_agent' => 'RecentBot/1.0']);
     }
 
-    public function test_purge_with_a_very_long_retention_deletes_nothing()
+    public function test_purge_with_a_very_long_retention_deletes_nothing() : void
     {
         // a longer retention must never delete more - comparing last_updated against the
         // retention period itself, rather than a cutoff timestamp, deletes every row once the
