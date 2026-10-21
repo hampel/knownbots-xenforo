@@ -42,11 +42,12 @@ class Import extends AbstractCommand
 
         $count = 0;
 
-        while ($line = trim(fgets($stream)))
+        // read to the end of the stream: a blank line is skipped, not taken as the end of input
+        while (($line = fgets($stream)) !== false)
         {
-            $userAgent = $line;
+            $userAgent = trim($line);
 
-            if (empty($userAgent)) continue;
+            if ($userAgent === '') continue;
             $count++;
 
             $robotKey = $robots->userAgentMatchesRobot($userAgent, true, false);
