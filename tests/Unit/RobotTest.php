@@ -3,7 +3,7 @@
 use Hampel\KnownBots\SubContainer\Cache;
 use Hampel\KnownBots\SubContainer\Log;
 use Tests\TestCase;
-use XF\Data\Robot;
+use Hampel\KnownBots\XF\Data\Robot;
 
 class RobotTest extends TestCase
 {

@@ -7,6 +7,7 @@ use Hampel\KnownBots\SubContainer\Log;
 use Hampel\KnownBots\Exception\ServerException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
+use XF\Mvc\Reply\Message;
 
 /**
  * The add-on's admin tools, reached the way an administrator reaches them - through the router,
@@ -214,7 +215,7 @@ class AdminToolsTest extends TestCase
 
         $reply = $this->callAction(self::CONTROLLER, 'HampelKnownBotsPurge', 'admin');
 
-        $this->assertReplyIsMessage($reply);
+        $this->assertInstanceOf(Message::class, $reply);
         $this->assertStringContainsString('not automatically purged', (string) $reply->getMessage());
     }
 
