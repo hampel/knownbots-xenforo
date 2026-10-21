@@ -33,15 +33,17 @@ composer install                              # vendor/ is gitignored; required 
 vendor/bin/phpunit
 vendor/bin/phpunit --testsuite Unit           # or Feature
 vendor/bin/phpunit --filter RobotTest
-composer analyse                              # PHPStan, level 2; clean as of 6.3.2a1
+composer analyse                              # PHPStan, level 5; clean as of 6.3.2a1
 composer generate                             # after a XenForo upgrade or a class extension changes
 ```
 
 PHPStan comes from `hampel/xenforo-phpstan`. Run it from this directory with this add-on's own
 `vendor/bin/phpstan`; from anywhere else the test framework's symbols load from the wrong tree and
 the count means nothing. `crates.neon` makes entity columns, options and route parameters magic,
-which silences a mistyped column as readily as a correct one. The two `ignoreErrors` entries are
-the XenForo 2.2 SwiftMailer branch and go when the 2.2 floor does.
+which silences a mistyped column as readily as a correct one. Each `ignoreErrors` entry carries its
+reason: the XenForo 2.2 SwiftMailer branch, which goes when the 2.2 floor does; `data('XF:Robot')`
+typed as core's class while this add-on overrides a method's signature, which is the package's to
+answer; and a test that guards a constant against future edits.
 
 `cmd.php` resolves the install from its own location rather than the working directory, so XF
 commands run unchanged from the add-on root — four levels down from the install root, the same
