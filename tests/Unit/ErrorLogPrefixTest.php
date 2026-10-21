@@ -51,6 +51,8 @@ class ErrorLogPrefixTest extends TestCase
     /**
      * Every PHP file the add-on ships, which is everything outside the test suite and its vendor
      * tree - neither of which ships, and both of which log errors on purpose.
+     *
+     * @return list<string>
      */
     private function sourceFiles(): array
     {

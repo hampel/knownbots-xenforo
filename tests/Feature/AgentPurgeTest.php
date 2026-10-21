@@ -68,7 +68,7 @@ class AgentPurgeTest extends TestCase
         ]);
     }
 
-    private function agentRepo()
+    private function agentRepo() : Agent
     {
         return $this->app()->repository(Agent::class);
     }

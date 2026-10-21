@@ -94,6 +94,9 @@ class SecretsDeclarationTest extends TestCase
 
     // ------------------------------------------------------------------
 
+    /**
+     * @return array<string, mixed> keyed by add-on id, as the redaction event collects them
+     */
     private function declarations() : array
     {
         $declarations = [];
@@ -102,11 +105,17 @@ class SecretsDeclarationTest extends TestCase
         return $declarations;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function declared() : array
     {
         return $this->declarations()['Hampel/KnownBots'] + ['options' => [], 'config' => []];
     }
 
+    /**
+     * @return list<string>
+     */
     private function optionIds() : array
     {
         $ids = [];

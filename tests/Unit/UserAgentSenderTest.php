@@ -16,6 +16,7 @@ class UserAgentSenderTest extends TestCase
 {
     private const AGENTS = ['Agent/1.0'];
 
+    /** @var \Mockery\MockInterface */
     private $api;
 
     protected function setUp() : void
@@ -89,7 +90,7 @@ class UserAgentSenderTest extends TestCase
 
     // ------------------------------------------------------------------
 
-    private function sender()
+    private function sender() : UserAgentSender
     {
         $sender = $this->app()->service(UserAgentSender::class);
         $sender->setApiToken('old-token');

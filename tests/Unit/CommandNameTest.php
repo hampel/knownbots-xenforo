@@ -62,6 +62,9 @@ class CommandNameTest extends TestCase
         $this->assertSame(2, $class::INVALID);
     }
 
+    /**
+     * @return array<string, array{class-string, string}>
+     */
     public static function commandClasses() : array
     {
         return [

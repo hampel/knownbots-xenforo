@@ -13,6 +13,7 @@ use Tests\TestCase;
  */
 class ConsoleCommandTest extends TestCase
 {
+    /** @var \Mockery\MockInterface */
     private $cache;
 
     protected function setUp() : void

@@ -7,6 +7,8 @@ use Hampel\KnownBots\SubContainer\Log;
 use Hampel\KnownBots\Exception\ServerException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
+use XF\Entity\User;
+use XF\Mvc\Reply\AbstractReply;
 use XF\Mvc\Reply\Message;
 
 /**
@@ -21,6 +23,7 @@ class AdminToolsTest extends TestCase
     // run does - and resolving this add-on's action through the base proves the extension applied
     private const CONTROLLER = 'XF:Tools';
 
+    /** @var \Mockery\MockInterface */
     private $cache;
 
     protected function setUp() : void
@@ -59,6 +62,9 @@ class AdminToolsTest extends TestCase
         $this->assertReplyIsError($this->dispatch($route, 'admin'), 403, null, "{$route} should refuse");
     }
 
+    /**
+     * @return array<string, array{string}>
+     */
     public static function permissionGatedRoutes() : array
     {
         return [
@@ -247,12 +253,12 @@ class AdminToolsTest extends TestCase
 
     // ------------------------------------------------------------------
 
-    private function detect(string $userAgent)
+    private function detect(string $userAgent) : AbstractReply
     {
         return $this->callAction(self::CONTROLLER, 'HampelKnownBotsDetect', 'admin', ['useragent' => $userAgent]);
     }
 
-    private function asKnownBotsAdmin()
+    private function asKnownBotsAdmin() : User
     {
         $user = $this->actingAsMember(['is_admin' => true]);
         $this->setVisitorAdminPermissions($user, ['knownbots']);

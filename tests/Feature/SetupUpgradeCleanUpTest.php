@@ -59,6 +59,9 @@ class SetupUpgradeCleanUpTest extends TestCase
         }
     }
 
+    /**
+     * @return array<string, array{int, bool}>
+     */
     public static function xenforoVersions() : array
     {
         return [
@@ -93,6 +96,9 @@ class SetupUpgradeCleanUpTest extends TestCase
         $db->update('xf_cron_entry', ['run_rules' => json_encode($rules)], 'entry_id = ?', $entryId);
     }
 
+    /**
+     * @return array{int, int} the entry's hour and minute, as Setup writes them into run_rules
+     */
     private function runTime(string $entryId) : array
     {
         $rules = json_decode(

@@ -101,6 +101,9 @@ class WidgetRobotStatsTest extends TestCase
 
     // ------------------------------------------------------------------
 
+    /**
+     * @return array<string, mixed>
+     */
     private function statisticsParams() : array
     {
         return [
@@ -108,6 +111,9 @@ class WidgetRobotStatsTest extends TestCase
         ];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function membersOnlineParams() : array
     {
         return [

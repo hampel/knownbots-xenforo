@@ -10,18 +10,27 @@ use Tests\TestCase;
  */
 class PayloadValidationTest extends TestCase
 {
+    /**
+     * @param array<string, mixed> $payload
+     */
     #[DataProvider('validPayloads')]
     public function test_accepts_a_well_formed_payload(array $payload) : void
     {
         $this->assertTrue($this->isValid($payload));
     }
 
+    /**
+     * @param array<string, mixed> $payload
+     */
     #[DataProvider('invalidPayloads')]
     public function test_rejects_a_malformed_payload(array $payload) : void
     {
         $this->assertFalse($this->isValid($payload));
     }
 
+    /**
+     * @return array<string, array{array<string, mixed>}>
+     */
     public static function validPayloads() : array
     {
         $valid = self::valid();
@@ -37,6 +46,9 @@ class PayloadValidationTest extends TestCase
         ];
     }
 
+    /**
+     * @return array<string, array{array<string, mixed>}>
+     */
     public static function invalidPayloads() : array
     {
         $valid = self::valid();
@@ -70,6 +82,9 @@ class PayloadValidationTest extends TestCase
 
     // ------------------------------------------------------------------
 
+    /**
+     * @return array<string, mixed> a payload Api::isValid() accepts
+     */
     private static function valid() : array
     {
         return [
@@ -83,6 +98,9 @@ class PayloadValidationTest extends TestCase
         ];
     }
 
+    /**
+     * @param array<string, mixed> $payload
+     */
     private function isValid(array $payload) : bool
     {
         // isValid() is protected; it is a pure function, so exercising it directly is clearer

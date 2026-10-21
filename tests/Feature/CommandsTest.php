@@ -6,6 +6,7 @@ use Hampel\KnownBots\SubContainer\Api;
 use Hampel\KnownBots\SubContainer\Cache;
 use Hampel\KnownBots\SubContainer\Log;
 use Hampel\Testing\Concerns\UsesDatabaseTransactions;
+use Symfony\Component\Console\Command\Command;
 use Tests\TestCase;
 
 /**
@@ -20,7 +21,7 @@ class CommandsTest extends TestCase
 {
     use UsesDatabaseTransactions;
 
-    /** @var array the five code cache datasets, as the command will read them back */
+    /** @var array<string, array<mixed>> the five code cache datasets, as the command will read them back */
     private $cacheData;
 
     /** @var int */
@@ -469,6 +470,9 @@ class CommandsTest extends TestCase
 
     // ----------------------------------------------------------------------
 
+    /**
+     * @return array<string, mixed>
+     */
     private function payload() : array
     {
         return [
@@ -502,7 +506,7 @@ class CommandsTest extends TestCase
     }
 
     /**
-     * @param array|null $bots what loadBots() answers - [] is a payload the add-on refused
+     * @param array<string, mixed>|null $bots what loadBots() answers - [] is a payload the add-on refused
      */
     private function mockApi($bots = null) : void
     {
@@ -520,8 +524,11 @@ class CommandsTest extends TestCase
     /**
      * Not run(): PHPUnit's own TestCase::run() is final, so a helper of that name here does not
      * even load - the same collision the command classes are tested against.
+     *
+     * @param array<string, mixed> $input
+     * @return array{int, string} the exit code and what the command printed
      */
-    private function invoke($command, array $input = []) : array
+    private function invoke(Command $command, array $input = []) : array
     {
         $tester = $this->runConsoleCommand($command, $input, ['decorated' => false]);
 

@@ -2,6 +2,7 @@
 
 use Hampel\KnownBots\SubContainer\Log;
 use Psr\Log\AbstractLogger;
+use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use Tests\TestCase;
 
@@ -22,12 +23,15 @@ class LogSubContainerTest extends TestCase
      *
      * `: void` matches psr/log 3.x, where `LoggerInterface::log()` declares it. On the 1.1.4 this
      * install ships the parent declares no return type, and PHP lets a child add one.
+     *
+     * @return AbstractLogger&object{records: list<array{level: mixed, message: mixed, context: array<mixed>}>}
      */
-    protected function recorder()
+    protected function recorder() : AbstractLogger
     {
         return new class extends AbstractLogger
         {
-            public $records = [];
+            /** @var list<array{level: mixed, message: mixed, context: array<mixed>}> */
+            public array $records = [];
 
             public function log($level, $message, array $context = []): void
             {
@@ -37,22 +41,26 @@ class LogSubContainerTest extends TestCase
     }
 
     /** The logging add-on at 5.x: `channel()`, with `newChannel()` kept as a deprecated alias. */
-    protected function fiveX($logger)
+    /**
+     * @return object{asked: list<array{string, string}>}
+     */
+    protected function fiveX(LoggerInterface $logger) : object
     {
         return new class($logger)
         {
-            public $asked = [];
-            private $logger;
+            /** @var list<array{string, string}> */
+            public array $asked = [];
+            private LoggerInterface $logger;
 
-            public function __construct($logger) { $this->logger = $logger; }
+            public function __construct(LoggerInterface $logger) { $this->logger = $logger; }
 
-            public function channel(string $name)
+            public function channel(string $name) : LoggerInterface
             {
                 $this->asked[] = ['channel', $name];
                 return $this->logger;
             }
 
-            public function newChannel($name)
+            public function newChannel(string $name) : LoggerInterface
             {
                 $this->asked[] = ['newChannel', $name];
                 return $this->logger;
@@ -61,16 +69,20 @@ class LogSubContainerTest extends TestCase
     }
 
     /** The logging add-on at 4.x: `newChannel()` only. */
-    protected function fourX($logger)
+    /**
+     * @return object{asked: list<array{string, string}>}
+     */
+    protected function fourX(LoggerInterface $logger) : object
     {
         return new class($logger)
         {
-            public $asked = [];
-            private $logger;
+            /** @var list<array{string, string}> */
+            public array $asked = [];
+            private LoggerInterface $logger;
 
-            public function __construct($logger) { $this->logger = $logger; }
+            public function __construct(LoggerInterface $logger) { $this->logger = $logger; }
 
-            public function newChannel($name)
+            public function newChannel(string $name) : LoggerInterface
             {
                 $this->asked[] = ['newChannel', $name];
                 return $this->logger;
@@ -78,7 +90,7 @@ class LogSubContainerTest extends TestCase
         };
     }
 
-    protected function subContainer()
+    protected function subContainer() : Log
     {
         // the sub-container reads `monolog` off the application container it is handed, so
         // anything swapped in has to be in place before this is built

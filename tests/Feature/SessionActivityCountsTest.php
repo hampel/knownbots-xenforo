@@ -2,6 +2,7 @@
 
 use Hampel\Testing\Concerns\UsesDatabaseTransactions;
 use Tests\TestCase;
+use XF\Repository\SessionActivity;
 
 /**
  * The session activity extension, which rewrites XenForo's online counts so robots are counted
@@ -68,7 +69,7 @@ class SessionActivityCountsTest extends TestCase
 
     // ------------------------------------------------------------------
 
-    private function repo()
+    private function repo() : SessionActivity
     {
         return $this->app()->repository('XF:SessionActivity');
     }

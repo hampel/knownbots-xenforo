@@ -44,6 +44,9 @@ class SetupCronRandomisingTest extends TestCase
         $this->assertLessThanOrEqual(59, $minutes);
     }
 
+    /**
+     * @return array<string, array{string, string}>
+     */
     public static function randomisedCrons() : array
     {
         return [
@@ -64,6 +67,9 @@ class SetupCronRandomisingTest extends TestCase
         $db->update('xf_cron_entry', ['run_rules' => json_encode($rules)], 'entry_id = ?', $entryId);
     }
 
+    /**
+     * @return array{int, int} the entry's hour and minute, as Setup writes them into run_rules
+     */
     private function runTime(string $entryId) : array
     {
         $rules = json_decode(

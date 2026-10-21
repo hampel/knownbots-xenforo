@@ -21,6 +21,9 @@ class LoadBotsTest extends TestCase
         $this->assertSame([], $this->app()['knownbots.api']->loadBots());
     }
 
+    /**
+     * @return array<string, array{string}>
+     */
     public static function unusableFiles() : array
     {
         return [

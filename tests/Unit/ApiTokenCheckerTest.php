@@ -11,6 +11,7 @@ use Tests\TestCase;
  */
 class ApiTokenCheckerTest extends TestCase
 {
+    /** @var \Mockery\MockInterface */
     private $api;
 
     protected function setUp() : void
@@ -65,7 +66,7 @@ class ApiTokenCheckerTest extends TestCase
 
     // ------------------------------------------------------------------
 
-    private function checker()
+    private function checker() : ApiTokenChecker
     {
         $checker = $this->app()->service(ApiTokenChecker::class);
         $checker->setApiToken('old-token');

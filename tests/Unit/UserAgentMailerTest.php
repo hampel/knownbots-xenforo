@@ -33,6 +33,9 @@ class UserAgentMailerTest extends TestCase
         $this->assertNoErrorsLogged();
     }
 
+    /**
+     * @param list<string> $expected
+     */
     #[DataProvider('addressLists')]
     public function test_each_address_in_a_list_gets_its_own_message(string $list, array $expected) : void
     {
@@ -42,6 +45,9 @@ class UserAgentMailerTest extends TestCase
         $this->assertNoErrorsLogged();
     }
 
+    /**
+     * @return array<string, array{string, list<string>}>
+     */
     public static function addressLists() : array
     {
         return [
@@ -70,6 +76,9 @@ class UserAgentMailerTest extends TestCase
         $this->assertCount($errors, $this->getErrors());
     }
 
+    /**
+     * @return array<string, array{string, int}>
+     */
     public static function nothingValid() : array
     {
         return [
@@ -91,7 +100,10 @@ class UserAgentMailerTest extends TestCase
 
     // ------------------------------------------------------------------
 
-    private function mailer(string $address, array $agents = ['agent-one'])
+    /**
+     * @param list<string> $agents
+     */
+    private function mailer(string $address, array $agents = ['agent-one']) : UserAgentMailer
     {
         $mailer = $this->app()->service(UserAgentMailer::class);
         $mailer->setToEmail($address);
@@ -100,6 +112,9 @@ class UserAgentMailerTest extends TestCase
         return $mailer;
     }
 
+    /**
+     * @return list<string> the one recipient of each message sent, in order
+     */
     private function recipients() : array
     {
         return array_map(function (Email $email)

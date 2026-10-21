@@ -12,8 +12,10 @@ class RobotTest extends TestCase
 	 */
 	private $robot;
 
+	/** @var \Mockery\MockInterface */
 	private $cache;
 
+    /** @var \Mockery\MockInterface */
     private $repo;
 
 	protected function setUp() : void

@@ -120,7 +120,7 @@ class AgentRepositoryTest extends TestCase
         $this->repo()->markUserAgentsSent();
         $this->repo()->addUserAgent('BotTwo/1.0', 'two');
 
-        $this->assertSame(['BotTwo/1.0'], array_values($this->repo()->getUserAgentsForSending()));
+        $this->assertSame(['BotTwo/1.0'], $this->repo()->getUserAgentsForSending());
     }
 
     public function test_deleting_an_agent_removes_only_that_row() : void
@@ -160,7 +160,7 @@ class AgentRepositoryTest extends TestCase
 
     // ------------------------------------------------------------------
 
-    private function repo()
+    private function repo() : Agent
     {
         return $this->app()->repository(Agent::class);
     }

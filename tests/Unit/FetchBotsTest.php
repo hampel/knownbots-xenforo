@@ -13,6 +13,7 @@ use Tests\TestCase;
  */
 class FetchBotsTest extends TestCase
 {
+    /** @var \Mockery\MockInterface */
     private $log;
 
     protected function setUp() : void
@@ -36,7 +37,7 @@ class FetchBotsTest extends TestCase
     }
 
     #[DataProvider('scalarBodies')]
-    public function test_rejects_a_scalar_response_without_fatalling($decoded) : void
+    public function test_rejects_a_scalar_response_without_fatalling(string|bool|int $decoded) : void
     {
         $this->clientReturns($decoded);
         // the payload itself is deliberately not logged - only enough of its shape to say why it
@@ -52,6 +53,9 @@ class FetchBotsTest extends TestCase
         $this->assertErrorLogged('Known Bots: invalid bot data returned from api call');
     }
 
+    /**
+     * @return array<string, array{string|bool|int}>
+     */
     public static function scalarBodies() : array
     {
         // each is non-empty, so it gets past fetchBots()' empty() check
@@ -79,7 +83,7 @@ class FetchBotsTest extends TestCase
 
     // ------------------------------------------------------------------
 
-    private function clientReturns($decoded) : void
+    private function clientReturns(mixed $decoded) : void
     {
         $client = \Mockery::mock(KnownBots::class);
         $client->allows('fetch')->andReturns($decoded);

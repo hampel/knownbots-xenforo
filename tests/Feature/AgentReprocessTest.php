@@ -5,6 +5,7 @@ use Hampel\KnownBots\SubContainer\Log;
 use Hampel\Testing\Concerns\UsesDatabaseTransactions;
 use Hampel\KnownBots\Repository\Agent;
 use Tests\TestCase;
+use XF\Data\Robot;
 
 /**
  * reprocessUserAgents() against the real xf_knownbots_agent table, inside a transaction that is
@@ -101,12 +102,12 @@ class AgentReprocessTest extends TestCase
 
     // ------------------------------------------------------------------
 
-    private function repo()
+    private function repo() : Agent
     {
         return $this->app()->repository(Agent::class);
     }
 
-    private function robot()
+    private function robot() : Robot
     {
         return $this->app()->data('XF:Robot');
     }
