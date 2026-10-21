@@ -399,7 +399,7 @@ class Validate extends AbstractCommand
 		}
 		else
 		{
-			$option = (array) SendUserAgents::get();
+			$option = SendUserAgents::get();
 			$this->checkOk('sending', 'on');
 
 			((string) ($option['validation_token'] ?? '')) === ''

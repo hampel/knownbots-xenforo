@@ -5,7 +5,7 @@ use XF\Option\AbstractOption;
 class SendUserAgents extends AbstractOption
 {
 	/**
-	 * @return bool
+	 * @return array the option's sub-options, keyed by name
 	 */
 	public static function get()
 	{

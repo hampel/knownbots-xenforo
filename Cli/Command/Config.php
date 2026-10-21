@@ -87,7 +87,7 @@ class Config extends AbstractCommand
 		// is where they are sent, which is the part worth reading. Read through the option's own
 		// value rather than validationToken()/apiToken(), which return null while sending is off -
 		// a stored token is worth reporting either way
-		$option = (array) SendUserAgents::get();
+		$option = SendUserAgents::get();
 		$this->detail('validation token', $this->credential($option['validation_token'] ?? null));
 		$this->detail('API token', $this->credential($option['api_token'] ?? null));
 
