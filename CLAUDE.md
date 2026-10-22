@@ -37,14 +37,17 @@ composer analyse                              # PHPStan, level 6; clean as of 6.
 composer generate                             # after a XenForo upgrade or a class extension changes
 ```
 
+**`composer generate` writes the forum's shared set** under `internal_data/phpstan/`, which every
+add-on on the install that uses the package reads. Run it only for the two reasons above, and only
+from a package version at least as new as the one that wrote the set: an older one writes an older
+format back over it and breaks every adopter that has moved on.
+
 PHPStan comes from `hampel/xenforo-phpstan`. Run it from this directory with this add-on's own
 `vendor/bin/phpstan`; from anywhere else the test framework's symbols load from the wrong tree and
 the count means nothing. `crates.neon` makes entity columns, options and route parameters magic,
 which silences a mistyped column as readily as a correct one. Each `ignoreErrors` entry carries its
-reason: the XenForo 2.2 SwiftMailer branch, which goes when the 2.2 floor does; `data('XF:Robot')`
-typed as core's class while this add-on overrides a method's signature, which is the package's to
-answer, as is the unresolved template type on a short shortcut identifier; and a test that guards a
-constant against future edits.
+reason: the XenForo 2.2 SwiftMailer branch, which goes when the 2.2 floor does, and a test that
+guards a constant against future edits.
 
 **Types in shipped code are PHPDoc, never native declarations**, by Simon's decision of 2026-10-21.
 The add-on supports PHP 7.4 and XenForo 2.2, and a native parameter type on an override of an

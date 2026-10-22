@@ -30,22 +30,6 @@ parameters:
             message: '#Swift_Attachment#'
             path: Service/UserAgentMailer.php
             count: 1
-        # data('XF:Robot') is typed as core's class. Typing the result as this add-on's extension,
-        # which it is at runtime, is reported here; typing it as core's instead reports the extra
-        # parameter userAgentMatchesRobot() takes. A hampel/xenforo-phpstan question, raised
-        # 2026-10-21. When the package answers it, these stop matching and PHPStan says so
-        -
-            identifier: return.type
-            message: '#returns XF\\Data\\Robot\.$#'
-            paths:
-                - Cli/Command/Validate.php
-                - SubContainer/Api.php
-                - XF/Admin/Controller/Tools.php
-        -
-            identifier: assign.propertyType
-            message: '#does not accept XF\\Data\\Robot\.$#'
-            path: tests/Unit/RobotTest.php
-            count: 1
         # the test guards Config::CRON_ENTRIES against a future edit; PHPStan can see that today's
         # values pass, which is true and beside the point
         -
@@ -56,8 +40,3 @@ parameters:
             identifier: identical.alwaysFalse
             path: tests/Unit/CronEntriesTest.php
             count: 2
-        # a short identifier - 'XF:CronEntry', and finder('Hampel\KnownBots:Agent'), which XenForo 2.2
-        # cannot take as ::class - leaves the shortcut's template type unresolved at level 6. Fixed on
-        # the package's master on 2026-10-21; when that is tagged this stops matching. Delete it then
-        -
-            identifier: argument.templateType

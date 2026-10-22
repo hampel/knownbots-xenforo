@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "f5496b0cdc3a1739912833034c5a8038",
+    "content-hash": "2bf17dcc3a0418cb27d3e792a666ecfc",
     "packages": [],
     "packages-dev": [
         {
@@ -64,16 +64,16 @@
         },
         {
             "name": "hampel/xenforo-phpstan",
-            "version": "0.1.0",
+            "version": "0.2.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/hampel/xenforo-phpstan.git",
-                "reference": "90fb8761e4606f4f5933ffed77681f5e273a8f86"
+                "reference": "ce1d4388fd3c28da90e7f7c3f5c022e32543d664"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/hampel/xenforo-phpstan/zipball/90fb8761e4606f4f5933ffed77681f5e273a8f86",
-                "reference": "90fb8761e4606f4f5933ffed77681f5e273a8f86",
+                "url": "https://api.github.com/repos/hampel/xenforo-phpstan/zipball/ce1d4388fd3c28da90e7f7c3f5c022e32543d664",
+                "reference": "ce1d4388fd3c28da90e7f7c3f5c022e32543d664",
                 "shasum": ""
             },
             "require": {
@@ -124,7 +124,7 @@
                 "issues": "https://github.com/hampel/xenforo-phpstan/issues",
                 "source": "https://github.com/hampel/xenforo-phpstan"
             },
-            "time": "2026-10-21T10:46:19+00:00"
+            "time": "2026-10-21T14:04:53+00:00"
         },
         {
             "name": "hampel/xenforo-test-framework",
