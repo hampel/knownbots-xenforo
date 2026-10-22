@@ -1,6 +1,12 @@
 CHANGELOG
 =========
 
+6.3.2 (YYYY-MM-DD)
+------------------
+
+* bugfix: `known-bots:import` stopped reading at the first blank line in its input, so every user agent after it was silently skipped and the count it reported covered only the lines before the gap. Blank lines are now skipped and the whole file is read
+* bugfix: `known-bots:parse` had the same fault - a blank line in a log file or on stdin ended the run early, and nothing in the output said so. It now reads to the end of the input, or until `--limit` is reached
+
 6.3.1 (2026-10-16)
 ------------------
 
