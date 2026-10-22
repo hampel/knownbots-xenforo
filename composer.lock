@@ -64,16 +64,16 @@
         },
         {
             "name": "hampel/xenforo-phpstan",
-            "version": "0.2.1",
+            "version": "0.2.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/hampel/xenforo-phpstan.git",
-                "reference": "ce1d4388fd3c28da90e7f7c3f5c022e32543d664"
+                "reference": "920bceadd5a6a068c45ab50fbe0e2108fa610044"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/hampel/xenforo-phpstan/zipball/ce1d4388fd3c28da90e7f7c3f5c022e32543d664",
-                "reference": "ce1d4388fd3c28da90e7f7c3f5c022e32543d664",
+                "url": "https://api.github.com/repos/hampel/xenforo-phpstan/zipball/920bceadd5a6a068c45ab50fbe0e2108fa610044",
+                "reference": "920bceadd5a6a068c45ab50fbe0e2108fa610044",
                 "shasum": ""
             },
             "require": {
@@ -124,20 +124,20 @@
                 "issues": "https://github.com/hampel/xenforo-phpstan/issues",
                 "source": "https://github.com/hampel/xenforo-phpstan"
             },
-            "time": "2026-10-21T14:04:53+00:00"
+            "time": "2026-10-22T09:41:00+00:00"
         },
         {
             "name": "hampel/xenforo-test-framework",
-            "version": "5.25.0",
+            "version": "5.32.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/hampel/xenforo-test-framework.git",
-                "reference": "f574137898b18b5cc312d3be199b4b4ae2db4837"
+                "reference": "86657c1b01ee6eec5a95866fdfbf434b5ac87930"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/hampel/xenforo-test-framework/zipball/f574137898b18b5cc312d3be199b4b4ae2db4837",
-                "reference": "f574137898b18b5cc312d3be199b4b4ae2db4837",
+                "url": "https://api.github.com/repos/hampel/xenforo-test-framework/zipball/86657c1b01ee6eec5a95866fdfbf434b5ac87930",
+                "reference": "86657c1b01ee6eec5a95866fdfbf434b5ac87930",
                 "shasum": ""
             },
             "require": {
@@ -189,7 +189,7 @@
                 "issues": "https://github.com/hampel/xenforo-test-framework/issues",
                 "source": "https://github.com/hampel/xenforo-test-framework"
             },
-            "time": "2026-10-13T01:16:39+00:00"
+            "time": "2026-10-19T00:40:37+00:00"
         },
         {
             "name": "mockery/mockery",
@@ -931,16 +931,16 @@
         },
         {
             "name": "phpunit/phpunit",
-            "version": "12.5.39",
+            "version": "12.5.40",
             "source": {
                 "type": "git",
                 "url": "https://github.com/sebastianbergmann/phpunit.git",
-                "reference": "4e8cbead3741cc57f16d142f4c5dc73c2747820a"
+                "reference": "76bd3198f16aeb375a4d5f3626471445aed0966e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sebastianbergmann/phpunit/zipball/4e8cbead3741cc57f16d142f4c5dc73c2747820a",
-                "reference": "4e8cbead3741cc57f16d142f4c5dc73c2747820a",
+                "url": "https://api.github.com/repos/sebastianbergmann/phpunit/zipball/76bd3198f16aeb375a4d5f3626471445aed0966e",
+                "reference": "76bd3198f16aeb375a4d5f3626471445aed0966e",
                 "shasum": ""
             },
             "require": {
@@ -1009,7 +1009,7 @@
             "support": {
                 "issues": "https://github.com/sebastianbergmann/phpunit/issues",
                 "security": "https://github.com/sebastianbergmann/phpunit/security/policy",
-                "source": "https://github.com/sebastianbergmann/phpunit/tree/12.5.39"
+                "source": "https://github.com/sebastianbergmann/phpunit/tree/12.5.40"
             },
             "funding": [
                 {
@@ -1017,7 +1017,7 @@
                     "type": "other"
                 }
             ],
-            "time": "2026-10-12T15:27:27+00:00"
+            "time": "2026-10-16T05:55:07+00:00"
         },
         {
             "name": "sebastian/cli-parser",
