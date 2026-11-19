@@ -3,6 +3,12 @@ includes:
     - vendor/hampel/xenforo-phpstan/crates.neon
 
 parameters:
+    # Level 8, deliberately. Level 9 forbids using a `mixed` value without a check, and most of
+    # what it reports in shipped code is a value the framework hands over as mixed: a
+    # sub-container lookup, a Symfony console option, an option sub-value, fetchAllColumn().
+    # Answering those is a type-check guard in each small getter, which documents nothing the
+    # surrounding PHPDoc does not already say. Revisit if the PHPStan package types the add-on's
+    # own container keys
     level: 8
 
     paths:
