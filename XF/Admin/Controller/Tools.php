@@ -190,7 +190,7 @@ class Tools extends XFCP_Tools
             $this->sendEmail($agents);
         }
 
-        $rows = $repo->markUserAgentsSent();
+        $rows = $repo->markUserAgentsSent($agents);
 
 		return $this->message(\XF::phrase('hampel_knownbots_agents_sent', compact('rows')));
 	}

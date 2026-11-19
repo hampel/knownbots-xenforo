@@ -107,17 +107,51 @@ class AgentRepositoryTest extends TestCase
     {
         $this->repo()->addUserAgent('BotOne/1.0', 'one');
         $this->repo()->addUserAgent('BotTwo/1.0', 'two');
+        $sent = $this->repo()->getUserAgentsForSending();
 
-        $this->assertSame(2, $this->repo()->markUserAgentsSent());
+        $this->assertSame(2, $this->repo()->markUserAgentsSent($sent));
         $this->assertDatabaseCount(self::TABLE, 2, ['sent' => 1]);
 
-        $this->assertSame(0, $this->repo()->markUserAgentsSent(), 'nothing left to mark');
+        $this->assertSame(0, $this->repo()->markUserAgentsSent($sent), 'nothing left to mark');
+    }
+
+    public function test_an_agent_stored_while_a_send_is_in_progress_stays_unsent() : void
+    {
+        $this->repo()->addUserAgent('BotOne/1.0', null);
+        $sent = $this->repo()->getUserAgentsForSending();
+
+        // stored after the list was read and before it was marked: it was never in the request
+        $this->repo()->addUserAgent('ArrivedMidSend/1.0', null);
+
+        $this->assertSame(1, $this->repo()->markUserAgentsSent($sent));
+        $this->assertSame(['ArrivedMidSend/1.0'], $this->repo()->getUserAgentsForSending());
+    }
+
+    public function test_marking_agents_sent_works_past_one_batch() : void
+    {
+        $agents = [];
+        for ($i = 0; $i < 1001; $i++)
+        {
+            $agents[] = "Agent{$i}/1.0";
+            $this->repo()->addUserAgent("Agent{$i}/1.0", null);
+        }
+
+        $this->assertSame(1001, $this->repo()->markUserAgentsSent($agents));
+        $this->assertSame([], $this->repo()->getUserAgentsForSending());
+    }
+
+    public function test_marking_no_agents_sent_marks_nothing() : void
+    {
+        $this->repo()->addUserAgent('BotOne/1.0', null);
+
+        $this->assertSame(0, $this->repo()->markUserAgentsSent([]));
+        $this->assertDatabaseCount(self::TABLE, 1, ['sent' => 0]);
     }
 
     public function test_only_unsent_agents_are_offered_for_sending() : void
     {
         $this->repo()->addUserAgent('BotOne/1.0', 'one');
-        $this->repo()->markUserAgentsSent();
+        $this->repo()->markUserAgentsSent(['BotOne/1.0']);
         $this->repo()->addUserAgent('BotTwo/1.0', 'two');
 
         $this->assertSame(['BotTwo/1.0'], $this->repo()->getUserAgentsForSending());
@@ -137,7 +171,7 @@ class AgentRepositoryTest extends TestCase
     public function test_the_display_list_shows_identified_bots_and_anything_not_yet_sent() : void
     {
         $this->repo()->addUserAgent('KnownBot/1.0', 'known');
-        $this->repo()->markUserAgentsSent();                  // sent, but identified
+        $this->repo()->markUserAgentsSent(['KnownBot/1.0']);  // sent, but identified
         $this->repo()->addUserAgent('UnknownAgent/1.0', null); // unidentified, unsent
 
         $agents = $this->repo()->getUserAgentsForDisplay()->pluckNamed('user_agent');

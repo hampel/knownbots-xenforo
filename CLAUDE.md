@@ -199,8 +199,11 @@ option uses a custom template flow: `XF/Admin/Controller/Option.php` adds `known
 is hand-written SQL, not the entity, and returns **0 = skipped, 1 = inserted, 2 = updated** — callers
 branch on that number. `last_updated` is always truncated to `mktime(0, 0, 0)`, so a user agent seen a
 thousand times in a day causes one write; the same truncation is enforced in `Entity/Agent::_preSave()`.
-Agents are marked `sent = 1` in one bulk update at the end of `Cron\SendAgents::send()`; a failed
-API send aborts before that point, while an e-mail failure is not checked.
+Agents are marked `sent = 1` at the end of `Cron\SendAgents::send()`, and of the send command and
+admin tool; a failed API send aborts before that point, while an e-mail failure is not checked.
+**`markUserAgentsSent()` takes the list that was sent and marks those rows by key**, never every
+unsent row: an agent stored while the request was in flight is unsent and was not in it. Until
+6.3.2 it was one blanket update, and such an agent was marked sent and never went.
 
 ### Cron
 

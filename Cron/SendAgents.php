@@ -56,7 +56,7 @@ class SendAgents
             self::sendEmail($agents);
         }
 
-        $rows = $repo->markUserAgentsSent();
+        $rows = $repo->markUserAgentsSent($agents);
 
         $log->info('Marked user agents sent', compact('rows'));
     }

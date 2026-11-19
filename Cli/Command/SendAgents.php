@@ -64,7 +64,7 @@ class SendAgents extends AbstractCommand
             $this->sendEmail($agents);
         }
 
-        $rows = $repo->markUserAgentsSent();
+        $rows = $repo->markUserAgentsSent($agents);
 
         // the console line and the log record differ on purpose: a reader wants the number in
         // the sentence, a log store wants it in a field it can sum

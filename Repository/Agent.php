@@ -136,17 +136,34 @@ class Agent extends Repository
     }
 
     /**
+     * Mark the agents that were sent, and only those.
+     *
+     * An agent stored while the request was in flight is unsent too, and was not in it: marking
+     * every unsent row would mark it sent and it would never go. So the list is the one read by
+     * getUserAgentsForSending() before sending, marked by key in batches.
+     *
+     * @param array<string> $agents the agents that were sent
+     *
      * @return int the number of rows marked
      */
-    public function markUserAgentsSent()
+    public function markUserAgentsSent(array $agents)
     {
-        $query = $this->db()->query("
-            UPDATE xf_knownbots_agent
-            SET sent = 1
-            WHERE sent = 0
-        ");
+        $db = $this->db();
+        $rows = 0;
 
-        return $query->rowsAffected();
+        foreach (array_chunk($agents, 1000) as $batch)
+        {
+            $query = $db->query("
+                UPDATE xf_knownbots_agent
+                SET sent = 1
+                WHERE sent = 0
+                  AND user_agent IN (" . $db->quote($batch) . ")
+            ");
+
+            $rows += $query->rowsAffected();
+        }
+
+        return $rows;
     }
 
     /**

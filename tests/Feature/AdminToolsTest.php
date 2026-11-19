@@ -258,7 +258,7 @@ class AdminToolsTest extends TestCase
         $this->mockRepository('Hampel\KnownBots:Agent', function ($mock)
         {
             $mock->expects('getUserAgentsForSending')->once()->andReturns(['agent-one']);
-            $mock->expects('markUserAgentsSent')->once()->andReturns(1);
+            $mock->expects('markUserAgentsSent')->once()->with(['agent-one'])->andReturns(1);
         });
 
         $this->assertReplyIsMessage($this->callAction(self::CONTROLLER, 'HampelKnownBotsSend', 'admin'));

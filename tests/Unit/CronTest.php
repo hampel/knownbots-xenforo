@@ -121,7 +121,7 @@ class CronTest extends TestCase
         $this->mockRepository('Hampel\KnownBots:Agent', function ($mock)
         {
             $mock->expects('getUserAgentsForSending')->once()->andReturns(['agent-one', 'agent-two']);
-            $mock->expects('markUserAgentsSent')->once()->andReturns(2);
+            $mock->expects('markUserAgentsSent')->once()->with(['agent-one', 'agent-two'])->andReturns(2);
         });
 
         SendAgents::send();
