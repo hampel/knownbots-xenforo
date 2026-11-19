@@ -222,7 +222,15 @@ class Robot extends XFCP_Robot
             return "#{$item}#i";
         }, $browsers);
 
-        return empty(trim(trim(trim(preg_replace($searches, '', $userAgent)), '()[]{};-"\'')));
+        $remainder = preg_replace($searches, '', $userAgent);
+        if ($remainder === null)
+        {
+            // a pattern failed to run - the backtrack limit, typically - so nothing is known
+            // about this agent; treat it as unrecognised rather than as a browser
+            return false;
+        }
+
+        return empty(trim(trim(trim($remainder), '()[]{};-"\'')));
     }
 
     /**

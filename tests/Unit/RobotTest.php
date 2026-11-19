@@ -125,6 +125,25 @@ class RobotTest extends TestCase
         $this->assertEmpty($this->robot->userAgentMatchesRobot('abc', true));
     }
 
+    public function test_a_browser_pattern_that_fails_to_run_does_not_make_an_agent_a_browser() : void
+    {
+        // preg_replace() returns null when matching fails at runtime - here PCRE's backtrack
+        // limit, which a long user agent can reach on a real pattern. trim(null) is '', which
+        // read as "nothing left over", so the agent was taken for a browser and never stored
+        $this->cache->expects('loadBotData')->with('browsers')->once()->andReturns(['(a+)+$']);
+
+        $limit = ini_get('pcre.backtrack_limit');
+        ini_set('pcre.backtrack_limit', '10');
+        try
+        {
+            $this->assertFalse($this->robot->userAgentMatchesValidBrowser(str_repeat('a', 30) . 'b'));
+        }
+        finally
+        {
+            ini_set('pcre.backtrack_limit', (string) $limit);
+        }
+    }
+
     // The tests below return a non-null 'maps' that matches nothing, so the simple match is
     // decided by these tests rather than by XenForo's own robot list. Every loadBotData() call
     // not expected here fails the test, so each also asserts how far detection got.
