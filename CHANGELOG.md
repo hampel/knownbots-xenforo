@@ -10,6 +10,7 @@ CHANGELOG
 * bugfix: the fetch cron could exhaust PHP's memory limit on a forum with a large number of stored user agents, because reprocessing them after new bot definitions arrived loaded every one at once. They are now reprocessed in batches, and memory use no longer grows with the number stored. The send cron reads them more cheaply too
 * bugfix: when the API sent bot data that failed validation, the "update bots" admin tool and `known-bots:fetch` crashed with an error instead of reporting it. Both now say the data was refused and that the server error log has the details, and the command exits with a failure
 * bugfix: a user agent long enough to make a browser pattern fail to run was taken for a real browser, so it was never stored and reprocessing deleted it. It is now treated as unrecognised
+* bugfix: a user agent stored while the send cron was sending to the API was marked as sent without being included, so it was never sent. Only the user agents actually sent are marked now
 
 6.3.1 (2026-10-16)
 ------------------
