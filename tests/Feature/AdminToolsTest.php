@@ -178,6 +178,20 @@ class AdminToolsTest extends TestCase
         $this->assertReplyIsMessage($this->dispatch('tools/hampel-knownbots-fetch', 'admin'));
     }
 
+    public function test_fetching_bots_reports_a_refused_payload_rather_than_counting_it() : void
+    {
+        // fetchBots() returns false when it refuses what the API sent; it is not a payload
+        $this->mock('knownbots.api', Api::class, function ($mock)
+        {
+            $mock->expects('fetchBots')->once()->andReturns(false);
+        });
+
+        $reply = $this->dispatch('tools/hampel-knownbots-fetch', 'admin');
+
+        $this->assertReplyIsMessage($reply);
+        $this->assertStringContainsString('failed validation', (string) $reply->getMessage());
+    }
+
     public function test_fetching_bots_reports_an_api_failure_as_a_message_rather_than_an_error() : void
     {
         $this->mock('knownbots.api', Api::class, function ($mock)

@@ -77,6 +77,12 @@
         "version_string": "5.1.0",
         "hash": "51408f1c75ab7bcc90f67b3ab1801733"
     },
+    "hampel_knownbots_bot_data_refused.txt": {
+        "global_cache": false,
+        "version_id": 6030211,
+        "version_string": "6.3.2a1",
+        "hash": "1acf989cb415e90898a00f90456d8cee"
+    },
     "hampel_knownbots_bot_detected.txt": {
         "global_cache": false,
         "version_id": 5000034,

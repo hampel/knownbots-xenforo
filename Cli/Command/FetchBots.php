@@ -45,6 +45,13 @@ class FetchBots extends AbstractCommand
             return 0;
         }
 
+        if ($bots === false)
+        {
+            // refused by SubContainer\Api::fetchBots(), which has already logged why
+            $output->writeln("<error>The API sent bot data that failed validation and was refused; nothing was updated. The server error log has the details.</error>");
+            return self::FAILURE;
+        }
+
         $checked = $this->formatTime($bots['built']);
 
         $output->writeln("Loaded maps: " . count($bots['maps']));

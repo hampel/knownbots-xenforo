@@ -57,6 +57,12 @@ class Tools extends XFCP_Tools
             return $this->message(\XF::phrase('hampel_knownbots_no_updates_available'));
         }
 
+        if ($botData === false)
+        {
+            // refused by SubContainer\Api::fetchBots(), which has already logged why
+            return $this->message(\XF::phrase('hampel_knownbots_bot_data_refused'));
+        }
+
         $lang = \XF::language();
         $maps = $lang->numberFormat(count($botData['maps']));
         $bots = $lang->numberFormat(count($botData['bots']));

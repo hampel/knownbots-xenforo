@@ -1,7 +1,9 @@
 <?php namespace Tests\Feature;
 
 use Hampel\KnownBots\Cli\Command\CheckApiToken;
+use Hampel\KnownBots\Cli\Command\FetchBots;
 use Hampel\KnownBots\Cli\Command\TestBots;
+use Hampel\KnownBots\SubContainer\Api;
 use Hampel\KnownBots\SubContainer\Cache;
 use Hampel\KnownBots\SubContainer\Log;
 use Symfony\Component\Console\Command\Command;
@@ -73,6 +75,20 @@ class ConsoleCommandTest extends TestCase
         $tester = $this->runConsoleCommand(TestBots::class, ['agent' => 'Java/1.8.0_292']);
 
         $this->assertStringContainsString('ignored list', $tester->getDisplay());
+    }
+
+    public function test_the_fetch_command_fails_on_a_refused_payload_rather_than_counting_it() : void
+    {
+        // fetchBots() returns false when it refuses what the API sent; it is not a payload
+        $this->mock('knownbots.api', Api::class, function ($mock)
+        {
+            $mock->expects('fetchBots')->once()->andReturns(false);
+        });
+
+        $tester = $this->runConsoleCommand(FetchBots::class);
+
+        $this->assertSame(Command::FAILURE, $tester->getStatusCode());
+        $this->assertStringContainsString('refused', $tester->getDisplay());
     }
 
     public function test_the_token_check_command_refuses_when_the_api_is_not_configured() : void
