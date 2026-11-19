@@ -52,7 +52,8 @@ docblock typing `Reader::get()`'s `$saveTo` as `null`, the test framework typing
 plain object, Seeder's Faker provider methods, and a test that guards a constant against future
 edits. **The analysis needs `Hampel/Seeder` installed beside this add-on**, because `scanFiles`
 names Seeder's Faker class for `Seed/` and `Factory/`, and a scanned file that is missing stops
-the run. Level 8 is deliberate; the reason is beside `level:` in `phpstan.neon`.
+the run. Seeder's `phpstan/faker.stub` (1.0.0b12) is not used: its array types carry no value
+type, which PHPStan reports at level 6 and above and will not let an ignore silence. Level 8 is deliberate; the reason is beside `level:` in `phpstan.neon`.
 
 **Types in shipped code are PHPDoc, never native declarations**, by Simon's decision of 2026-10-21.
 The add-on supports PHP 7.4 and XenForo 2.2, and a native parameter type on an override of an
@@ -222,10 +223,13 @@ php ../../../../cmd.php seeder:run Hampel/KnownBots:Agent --batch=knownbots-scal
 - **Every row is marked sent unless `unsent` is given**, because unsent rows are what the send
   cron posts to the KnownBots API. Seed unsent rows only in a sandbox with `knownBotsApi` pinned
   to an address nothing answers on.
-- **No agent is longer than Seeder can record its key in**, 100 bytes as of Seeder 1.0.0b11 and
-  read from its schema. A longer one is recorded truncated and `seeder:clean` leaves the row
-  behind: on 2026-11-19 a probe on the development forum left 10 of 60 rows, removed by hand
-  against a checksum of the table, and the fault was reported to Seeder's session.
+- **No agent is longer than Seeder can record its key in**, read from its schema. Seeder
+  1.0.0b12 records 1024 bytes, more than the 512 an agent can be, so the check only bites on an
+  older Seeder, which recorded a longer key truncated so that `seeder:clean` left the row behind:
+  on 2026-11-19 a probe on the development forum left 10 of 60 rows, removed by hand against a
+  checksum of the table, and the fault was fixed in Seeder.
+- **Seeder batches recorded before its upgrade to 1.0.0b12 keep their truncated keys**, so
+  cleaning one can still leave rows; delete those by hand once, or reseed after upgrading.
 - `build.json` removes `Seed/` and `Factory/` from the release, before the `*.md` move.
 
 ## Traps

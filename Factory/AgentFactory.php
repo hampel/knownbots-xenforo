@@ -27,11 +27,10 @@ use Hampel\Seeder\Factory\AbstractBulkFactory;
  * does not move each date to today, which is the point of setting them here.
  *
  * **No agent is longer than Seeder can record.** The key of a row here is the user agent itself,
- * up to 512 bytes, and Seeder records each key in a narrower column (100 bytes as of 1.0.0b11).
- * A longer one is recorded truncated, so seeder:clean cannot find it and leaves the row behind,
- * and two that share their first 100 bytes collide and one is not recorded at all - both seen on
- * 2026-11-19. So the width is read from Seeder's schema and anything longer is drawn again, which
- * lifts by itself when Seeder widens the column.
+ * up to 512 bytes. Seeder 1.0.0b12 records keys up to 1024 bytes and refuses a longer one; before
+ * it, the column was narrower and a longer key was recorded truncated, so seeder:clean could not
+ * find it and left the row behind - seen on 2026-11-19. So the width is read from Seeder's schema
+ * and anything longer is drawn again, which guards an older Seeder and costs nothing on a newer.
  */
 class AgentFactory extends AbstractBulkFactory
 {
@@ -224,7 +223,7 @@ class AgentFactory extends AbstractBulkFactory
 	/**
 	 * The width of the column Seeder records a row's key in, at most the 512 bytes a user agent is
 	 * stored in. This reads Seeder's own schema, which is its business and may change: a column
-	 * that cannot be read falls back to the 100 bytes it was when this was written.
+	 * that cannot be read falls back to 100 bytes, the narrowest it has been.
 	 */
 	protected function recordableLength(): int
 	{
