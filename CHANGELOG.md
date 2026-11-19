@@ -1,7 +1,7 @@
 CHANGELOG
 =========
 
-6.3.2 (YYYY-MM-DD)
+6.3.2 (2026-11-20)
 ------------------
 
 * `known-bots:validate`'s checks are now declared to any addon that runs a forum's self-checks over an API, so they can be read without a shell on the server. Only each check's outcome is returned, and the API token check, which reaches the KnownBots API, is listed as skipped
