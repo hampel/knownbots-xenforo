@@ -20,4 +20,18 @@ abstract class TestCase extends BaseTestCase
      * can supply PHPUnit itself - which kills the run before the first test.
      */
     protected $addonsToLoad = ['Hampel/KnownBots'];
+
+    /**
+     * A file the test needs, failing the test rather than carrying on with false.
+     */
+    protected function readFile(string $path) : string
+    {
+        $contents = file_get_contents($path);
+        if ($contents === false)
+        {
+            $this->fail("could not read {$path}");
+        }
+
+        return $contents;
+    }
 }

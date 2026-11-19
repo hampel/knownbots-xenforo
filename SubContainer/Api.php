@@ -189,7 +189,7 @@ class Api extends AbstractSubContainer
      */
     public function storeBots(array $bots)
     {
-        return $this->fs()->put($this->local(), json_encode($bots, JSON_PRETTY_PRINT));
+        return $this->fs()->put($this->local(), json_encode($bots, JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR));
     }
 
     /**
@@ -221,7 +221,13 @@ class Api extends AbstractSubContainer
      */
     public function loadBots()
     {
-        $bots = json_decode($this->fs()->read($this->local()), true);
+        $contents = $this->fs()->read($this->local());
+        if ($contents === false)
+        {
+            return [];
+        }
+
+        $bots = json_decode($contents, true);
 
         // a corrupt or empty file decodes to null or a scalar, which isValid() cannot take
         return is_array($bots) && $this->isValid($bots) ? $bots : [];

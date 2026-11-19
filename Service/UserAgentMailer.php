@@ -84,7 +84,7 @@ class UserAgentMailer extends AbstractService
         $validator = $this->app->validator(\XF\Validator\Email::class);
 
         $valid = [];
-        foreach (preg_split('/[,;]/', (string) $this->toEmail) as $address)
+        foreach (preg_split('/[,;]/', (string) $this->toEmail) ?: [] as $address)
         {
             $address = trim($address);
             if ($address === '')

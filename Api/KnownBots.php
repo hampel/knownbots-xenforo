@@ -95,7 +95,13 @@ class KnownBots
         if ($status == 200)
         {
             // we're all good
-            return json_decode(file_get_contents($destination), true);
+            $contents = file_get_contents($destination);
+            if ($contents === false)
+            {
+                throw new RequestException('fetching bots', 'the downloaded payload could not be read');
+            }
+
+            return json_decode($contents, true);
         }
         elseif ($status == 304)
         {
@@ -161,7 +167,7 @@ class KnownBots
 
             $body = \GuzzleHttp\Utils::jsonDecode($response->getBody()->getContents(), true);
 
-            return $body['token'] ?? '';
+            return is_array($body) ? ($body['token'] ?? '') : '';
         }
         elseif ($status >= 500)
         {

@@ -24,6 +24,9 @@ class CommandNameTest extends TestCase
         $this->assertCount(11, $classes);
     }
 
+    /**
+     * @param class-string<AbstractCommand> $class
+     */
     #[DataProvider('commandClasses')]
     public function test_the_declared_name_is_a_plain_command_name(string $class, string $expected) : void
     {
@@ -33,6 +36,9 @@ class CommandNameTest extends TestCase
         $this->assertDoesNotMatchRegularExpression('/[\s{}<>\[\]]/', $name, 'a name should carry no argument placeholder');
     }
 
+    /**
+     * @param class-string<AbstractCommand> $class
+     */
     #[DataProvider('commandClasses')]
     public function test_the_command_extends_this_addons_own_base_class(string $class, string $expected) : void
     {
@@ -46,6 +52,9 @@ class CommandNameTest extends TestCase
      * Command::run() is public, so a helper named run() on a command class silently overrides the
      * method Symfony calls to run it - and the command then does nothing, or something else.
      */
+    /**
+     * @param class-string<AbstractCommand> $class
+     */
     #[DataProvider('commandClasses')]
     public function test_the_command_does_not_redefine_run(string $class, string $expected) : void
     {
@@ -54,6 +63,9 @@ class CommandNameTest extends TestCase
         $this->assertSame(\Symfony\Component\Console\Command\Command::class, $declaring);
     }
 
+    /**
+     * @param class-string<AbstractCommand> $class
+     */
     #[DataProvider('commandClasses')]
     public function test_the_status_constants_a_command_returns_resolve(string $class, string $expected) : void
     {
@@ -63,7 +75,7 @@ class CommandNameTest extends TestCase
     }
 
     /**
-     * @return array<string, array{class-string, string}>
+     * @return array<string, array{class-string<AbstractCommand>, string}>
      */
     public static function commandClasses() : array
     {

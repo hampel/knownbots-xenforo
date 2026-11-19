@@ -359,7 +359,7 @@ class Validate extends AbstractCommand
 		$valid = [];
 		$invalid = [];
 		// the same split as Service\UserAgentMailer::getValidAddresses()
-		foreach (preg_split('/[,;]/', (string) EmailUserAgents::getAddress()) AS $address)
+		foreach (preg_split('/[,;]/', (string) EmailUserAgents::getAddress()) ?: [] AS $address)
 		{
 			$address = trim($address);
 			if ($address === '')

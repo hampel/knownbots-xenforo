@@ -41,6 +41,11 @@ class Import extends AbstractCommand
                 return self::INVALID;
             }
             $stream = fopen($file, "r");
+            if ($stream === false)
+            {
+                $output->writeln("<error>Error: the file could not be opened</error>");
+                return self::INVALID;
+            }
         }
 
         $count = 0;

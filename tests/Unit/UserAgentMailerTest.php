@@ -117,12 +117,12 @@ class UserAgentMailerTest extends TestCase
      */
     private function recipients() : array
     {
-        return array_map(function (Email $email)
+        return array_values(array_map(function (Email $email)
         {
             $to = $email->getTo();
             $this->assertCount(1, $to, 'each message should have exactly one recipient');
 
             return $to[0]->getAddress();
-        }, $this->getSentMail());
+        }, $this->getSentMail()));
     }
 }

@@ -47,7 +47,7 @@ class Cache extends AbstractSubContainer
     /**
      * @param string $type maps, bots, complex, ignored or browsers
      *
-     * @return array<mixed>|null null when that part of the code cache is missing or empty
+     * @return ($type is 'bots' ? array<string, array<string, string|null>>|null : ($type is 'ignored'|'browsers' ? array<int, string>|null : array<string, string>|null)) null when that part of the code cache is missing or empty
      */
     public function loadBotData($type)
     {

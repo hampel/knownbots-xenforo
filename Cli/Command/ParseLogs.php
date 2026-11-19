@@ -53,6 +53,11 @@ class ParseLogs extends AbstractCommand
                 return self::FAILURE;
             }
             $stream = fopen($file, "r");
+            if ($stream === false)
+            {
+                $output->writeln("<error>Error: the file could not be opened</error>");
+                return self::FAILURE;
+            }
         }
 
         $agentsOnly = $input->getOption('agents');

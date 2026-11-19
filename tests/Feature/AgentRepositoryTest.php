@@ -176,13 +176,14 @@ class AgentRepositoryTest extends TestCase
         }
 
         $first = $this->repo()->getUserAgentsForReprocessing(true, null, 2);
+        $this->assertSame(['Agent/1', 'Agent/2'], $first);
         foreach ($first as $agent)
         {
             $this->repo()->deleteUserAgent($agent);
         }
 
         // an offset of 2 would now skip Agent/3 and Agent/4
-        $this->assertSame(['Agent/3', 'Agent/4'], $this->repo()->getUserAgentsForReprocessing(true, end($first), 2));
+        $this->assertSame(['Agent/3', 'Agent/4'], $this->repo()->getUserAgentsForReprocessing(true, 'Agent/2', 2));
     }
 
     // ------------------------------------------------------------------

@@ -3,7 +3,7 @@ includes:
     - vendor/hampel/xenforo-phpstan/crates.neon
 
 parameters:
-    level: 6
+    level: 7
 
     paths:
         - .
@@ -37,6 +37,13 @@ parameters:
             message: '#Parameter \#3 \$saveTo of method XF\\Http\\Reader::get(Untrusted)?\(\) expects null, string given#'
             path: Api/KnownBots.php
             count: 2
+        # the test framework documents mock() as returning a plain object; it returns the Mockery
+        # mock these properties are declared as
+        -
+            identifier: assign.propertyType
+            message: '#\(Mockery\\MockInterface\) does not accept object\.#'
+            path: tests/*
+            count: 6
         # the test guards Config::CRON_ENTRIES against a future edit; PHPStan can see that today's
         # values pass, which is true and beside the point
         -

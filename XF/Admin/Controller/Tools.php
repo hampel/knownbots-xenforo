@@ -97,8 +97,7 @@ class Tools extends XFCP_Tools
 				$botInfo = $robots->getRobotInfo($robot);
                 if (!$botInfo)
                 {
-                    $botInfo['title'] = $robot;
-                    $botInfo['link'] = '';
+                    $botInfo = ['title' => $robot, 'link' => ''];
                 }
 			}
             elseif ($robots->userAgentMatchesIgnored($useragent))

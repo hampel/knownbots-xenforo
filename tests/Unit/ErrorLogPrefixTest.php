@@ -21,7 +21,7 @@ class ErrorLogPrefixTest extends TestCase
 
         foreach ($this->sourceFiles() AS $file)
         {
-            $source = file_get_contents($file);
+            $source = $this->readFile($file);
             $relative = substr($file, strlen($this->addOnRoot()) + 1);
 
             foreach (['logError', 'logException'] AS $method)

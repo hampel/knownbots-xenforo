@@ -46,7 +46,7 @@ class LoadBotsTest extends TestCase
             'ignored' => [],
             'browsers' => [],
         ];
-        $this->fileHolds(json_encode($payload));
+        $this->fileHolds(json_encode($payload, JSON_THROW_ON_ERROR));
 
         $this->assertSame($payload, $this->app()['knownbots.api']->loadBots());
     }

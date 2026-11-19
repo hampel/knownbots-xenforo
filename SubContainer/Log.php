@@ -33,13 +33,24 @@ class Log extends AbstractSubContainer
 			}
 
 			$monolog = $this->parent['monolog'];
+			if (!is_object($monolog))
+			{
+				return new NullLogger();
+			}
 
 			// channel() arrived in the logging add-on's 5.0; newChannel() is the 4.x name, kept
 			// there as a deprecated alias. Asking which one exists is what lets this add-on
 			// install on a forum running either - an addon.json requirement would refuse 4.x
-			return method_exists($monolog, 'channel')
-				? $monolog->channel('knownbots')
-				: $monolog->newChannel('knownbots');
+			if (method_exists($monolog, 'channel'))
+			{
+				return $monolog->channel('knownbots');
+			}
+			if (method_exists($monolog, 'newChannel'))
+			{
+				return $monolog->newChannel('knownbots');
+			}
+
+			return new NullLogger();
 		};
 	}
 

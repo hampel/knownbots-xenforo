@@ -38,7 +38,7 @@ class ApiClientTest extends TestCase
     public function test_fetch_returns_the_decoded_payload_on_200() : void
     {
         $payload = ['version' => 3, 'built' => 1700000000, 'maps' => ['foobot' => 'foobot']];
-        $this->fakesHttpByUrl([self::BASE . '/v3/bots' => new Response(200, [], json_encode($payload))]);
+        $this->fakesHttpByUrl([self::BASE . '/v3/bots' => new Response(200, [], json_encode($payload, JSON_THROW_ON_ERROR))]);
 
         $this->assertSame($payload, $this->client()->fetch(0, true));
     }

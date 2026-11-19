@@ -130,7 +130,7 @@ class Robot extends XFCP_Robot
     }
 
     /**
-     * @return list<string> regexes
+     * @return array<int, string> regexes
      */
     public function getIgnored()
     {
@@ -140,7 +140,7 @@ class Robot extends XFCP_Robot
     }
 
     /**
-     * @return list<string> regexes
+     * @return array<int, string> regexes
      */
     protected function getBrowsers()
     {
@@ -228,7 +228,7 @@ class Robot extends XFCP_Robot
     /**
      * @param string $type maps, bots, complex, ignored or browsers
      *
-     * @return array<mixed>|null
+     * @return ($type is 'bots' ? array<string, array<string, string|null>>|null : ($type is 'ignored'|'browsers' ? array<int, string>|null : array<string, string>|null))
      */
     protected function loadBotData($type)
     {
