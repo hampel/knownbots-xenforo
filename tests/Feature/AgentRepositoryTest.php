@@ -151,11 +151,38 @@ class AgentRepositoryTest extends TestCase
         $this->repo()->addUserAgent('KnownBot/1.0', 'known');
         $this->repo()->addUserAgent('UnknownAgent/1.0', null);
 
-        $unknownOnly = $this->repo()->getUserAgentsForReprocessing()->pluckNamed('user_agent');
-        $this->assertSame(['UnknownAgent/1.0'], array_values($unknownOnly));
+        $this->assertSame(['UnknownAgent/1.0'], $this->repo()->getUserAgentsForReprocessing());
+        $this->assertSame(['KnownBot/1.0', 'UnknownAgent/1.0'], $this->repo()->getUserAgentsForReprocessing(false));
+    }
 
-        $all = $this->repo()->getUserAgentsForReprocessing(false)->pluckNamed('user_agent');
-        $this->assertCount(2, $all);
+    public function test_reprocessing_batches_page_on_from_the_last_agent_of_the_one_before() : void
+    {
+        foreach (['Agent/1', 'Agent/2', 'Agent/3', 'Agent/4', 'Agent/5'] as $agent)
+        {
+            $this->repo()->addUserAgent($agent, null);
+        }
+
+        $this->assertSame(['Agent/1', 'Agent/2'], $this->repo()->getUserAgentsForReprocessing(true, null, 2));
+        $this->assertSame(['Agent/3', 'Agent/4'], $this->repo()->getUserAgentsForReprocessing(true, 'Agent/2', 2));
+        $this->assertSame(['Agent/5'], $this->repo()->getUserAgentsForReprocessing(true, 'Agent/4', 2));
+        $this->assertSame([], $this->repo()->getUserAgentsForReprocessing(true, 'Agent/5', 2));
+    }
+
+    public function test_a_row_deleted_mid_run_does_not_shift_the_next_batch() : void
+    {
+        foreach (['Agent/1', 'Agent/2', 'Agent/3', 'Agent/4'] as $agent)
+        {
+            $this->repo()->addUserAgent($agent, null);
+        }
+
+        $first = $this->repo()->getUserAgentsForReprocessing(true, null, 2);
+        foreach ($first as $agent)
+        {
+            $this->repo()->deleteUserAgent($agent);
+        }
+
+        // an offset of 2 would now skip Agent/3 and Agent/4
+        $this->assertSame(['Agent/3', 'Agent/4'], $this->repo()->getUserAgentsForReprocessing(true, end($first), 2));
     }
 
     // ------------------------------------------------------------------

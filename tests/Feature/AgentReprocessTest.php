@@ -100,6 +100,25 @@ class AgentReprocessTest extends TestCase
         $this->assertDatabaseHas(self::TABLE, ['user_agent' => self::BOT, 'robot_key' => 'foobot']);
     }
 
+    public function test_reprocessing_reaches_every_agent_past_the_first_batch() : void
+    {
+        // more than one batch of browsers, each deleted as it is reprocessed, and a bot that sorts
+        // after all of them - so it is only reached if paging survives the deletions
+        $rows = [];
+        for ($i = 0; $i < 1050; $i++)
+        {
+            $rows[] = ['user_agent' => sprintf('Mozilla/5.0 (X11; Linux x86_64) Firefox/%d.0', 1000 + $i), 'robot_key' => null, 'sent' => 0, 'last_updated' => \XF::$time];
+        }
+        $rows[] = ['user_agent' => 'Mozilla/9.9 (compatible; FooBot/1.0)', 'robot_key' => null, 'sent' => 0, 'last_updated' => \XF::$time];
+        $this->app()->db()->insertBulk(self::TABLE, $rows);
+        $this->assertDatabaseCount(self::TABLE, 1051);
+
+        $this->robot()->reprocessUserAgents();
+
+        $this->assertDatabaseCount(self::TABLE, 1);
+        $this->assertDatabaseHas(self::TABLE, ['user_agent' => 'Mozilla/9.9 (compatible; FooBot/1.0)', 'robot_key' => 'foobot']);
+    }
+
     // ------------------------------------------------------------------
 
     private function repo() : Agent

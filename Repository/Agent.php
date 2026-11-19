@@ -94,18 +94,42 @@ class Agent extends Repository
     }
 
     /**
+     * One batch of stored user agents to reprocess, in primary key order, read as plain strings.
+     *
+     * Batched and not hydrated because a forum can hold hundreds of thousands of unidentified
+     * agents, and fetching them all as entities exhausted a 512 MB memory limit. The caller passes
+     * the last agent of one batch as $after for the next, so rows it deletes or promotes on the way
+     * cannot shift a page boundary the way an offset would.
+     *
      * @param bool $onlyNull only the agents no bot has been identified for
-     * @return AbstractCollection<\XF\Mvc\Entity\Entity> each one an Agent; core's
-     *     Finder::order() is documented as a plain Finder, which loses the entity type
+     * @param string|null $after the last user agent of the previous batch, or null for the first
+     * @param int $limit
+     * @return list<string>
      */
-    public function getUserAgentsForReprocessing($onlyNull = true)
+    public function getUserAgentsForReprocessing($onlyNull = true, $after = null, $limit = 1000)
     {
-        $query = $this->agentFinder();
+        $where = [];
+        $params = [];
+
         if ($onlyNull)
         {
-            $query->where('robot_key', '=', null);
+            $where[] = 'robot_key IS NULL';
         }
-        return $query->order('last_updated', 'DESC')->fetch();
+        if ($after !== null)
+        {
+            $where[] = 'user_agent > ?';
+            $params[] = $after;
+        }
+
+        $limit = max(1, intval($limit));
+
+        return $this->db()->fetchAllColumn("
+            SELECT user_agent
+            FROM xf_knownbots_agent
+            " . ($where ? 'WHERE ' . implode(' AND ', $where) : '') . "
+            ORDER BY user_agent
+            LIMIT {$limit}
+        ", $params);
     }
 
     /**

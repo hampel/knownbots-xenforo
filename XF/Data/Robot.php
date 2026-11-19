@@ -244,17 +244,19 @@ class Robot extends XFCP_Robot
     {
         $log = $this->getLog();
         $repo = $this->getAgentRepo();
-        $agents = $repo->getUserAgentsForReprocessing($onlyNull);
+        $scope = $onlyNull ? 'unknown' : 'all';
+        $counts = ['updated' => 0, 'skipped' => 0, 'deleted_ignored' => 0, 'deleted_browser' => 0, 'unrecognised' => 0];
+        $total = 0;
+        $after = null;
 
-        if ($agents->count() > 0)
+        // in batches, so memory stays flat however many agents a forum has stored
+        while ($agents = $repo->getUserAgentsForReprocessing($onlyNull, $after))
         {
-            $scope = $onlyNull ? 'unknown' : 'all';
-            $counts = ['updated' => 0, 'skipped' => 0, 'deleted_ignored' => 0, 'deleted_browser' => 0, 'unrecognised' => 0];
+            $after = end($agents);
+            $total += count($agents);
 
-            foreach ($agents as $agent)
+            foreach ($agents as $user_agent)
             {
-                $user_agent = $agent->user_agent;
-
                 $robot_key = $this->userAgentMatchesRobot($user_agent, false, false);
                 if (!empty($robot_key))
                 {
@@ -292,9 +294,12 @@ class Robot extends XFCP_Robot
                     $log->debug('Reprocessed user agent', ['action' => 'unrecognised'] + compact('user_agent'));
                 }
             }
+        }
 
+        if ($total > 0)
+        {
             // the loop reports its summary; the lines inside it are the item-level trace
-            $log->info('Reprocessed user agents', ['scope' => $scope, 'total' => $agents->count()] + $counts);
+            $log->info('Reprocessed user agents', ['scope' => $scope, 'total' => $total] + $counts);
         }
     }
 
