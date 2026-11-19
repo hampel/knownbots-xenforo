@@ -41,7 +41,7 @@ class CommandsTest extends TestCase
             'bots' => ['example-bot' => ['name' => 'Example Bot', 'url' => null]],
             'complex' => ['widgetbot/[0-9]' => 'widget-bot'],
             'ignored' => ['^ignore-me'],
-            // these strip Validate::BROWSER to nothing - the subtraction in step 6
+            // these strip HealthCheck::BROWSER to nothing - the subtraction in step 6
             'browsers' => [
                 'Mozilla/5\.0',
                 '\(Windows NT 10\.0; Win64; x64\)',
