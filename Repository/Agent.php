@@ -85,8 +85,7 @@ class Agent extends Repository
     }
 
     /**
-     * @return AbstractCollection<\XF\Mvc\Entity\Entity> each one an Agent; core's
-     *     Finder::order() is documented as a plain Finder, which loses the entity type
+     * @return AbstractCollection<AgentEntity>
      */
     public function getUserAgentsForDisplay()
     {

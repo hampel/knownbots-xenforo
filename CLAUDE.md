@@ -34,6 +34,7 @@ vendor/bin/phpunit
 vendor/bin/phpunit --testsuite Unit           # or Feature
 vendor/bin/phpunit --filter RobotTest
 composer analyse                              # PHPStan, level 6; clean as of 6.3.2a1
+vendor/bin/xenforo-phpstan generate --check  # read-only: is the forum's generated set current?
 composer generate                             # after a XenForo upgrade or a class extension changes
 ```
 
@@ -46,8 +47,9 @@ PHPStan comes from `hampel/xenforo-phpstan`. Run it from this directory with thi
 `vendor/bin/phpstan`; from anywhere else the test framework's symbols load from the wrong tree and
 the count means nothing. `crates.neon` makes entity columns, options and route parameters magic,
 which silences a mistyped column as readily as a correct one. Each `ignoreErrors` entry carries its
-reason: the XenForo 2.2 SwiftMailer branch, which goes when the 2.2 floor does, and a test that
-guards a constant against future edits.
+reason: the XenForo 2.2 SwiftMailer branch, which goes when the 2.2 floor does, XenForo's own
+docblock typing `Reader::get()`'s `$saveTo` as `null`, and a test that guards a constant against
+future edits.
 
 **Types in shipped code are PHPDoc, never native declarations**, by Simon's decision of 2026-10-21.
 The add-on supports PHP 7.4 and XenForo 2.2, and a native parameter type on an override of an

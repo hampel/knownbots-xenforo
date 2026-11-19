@@ -30,6 +30,13 @@ parameters:
             message: '#Swift_Attachment#'
             path: Service/UserAgentMailer.php
             count: 1
+        # XenForo documents Reader::get() and getUntrusted()'s $saveTo as `@param null`; it takes
+        # the path the response is streamed to, which is how this client uses it
+        -
+            identifier: argument.type
+            message: '#Parameter \#3 \$saveTo of method XF\\Http\\Reader::get(Untrusted)?\(\) expects null, string given#'
+            path: Api/KnownBots.php
+            count: 2
         # the test guards Config::CRON_ENTRIES against a future edit; PHPStan can see that today's
         # values pass, which is true and beside the point
         -
