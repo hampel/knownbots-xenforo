@@ -41,7 +41,7 @@ class CheckApiToken extends AbstractCommand
 
         if ($response === false)
         {
-            $output->writeln($checker->getError());
+            $output->writeln($checker->getError() ?? 'Checking the API token failed');
             return self::FAILURE;
         }
 

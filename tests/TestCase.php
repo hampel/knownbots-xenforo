@@ -22,6 +22,20 @@ abstract class TestCase extends BaseTestCase
     protected $addonsToLoad = ['Hampel/KnownBots'];
 
     /**
+     * This add-on as XenForo's add-on manager holds it, which Setup is constructed from.
+     */
+    protected function knownBotsAddOn() : \XF\AddOn\AddOn
+    {
+        $addOn = $this->app()->addOnManager()->getById('Hampel/KnownBots');
+        if (!$addOn)
+        {
+            $this->fail('Hampel/KnownBots is not known to the add-on manager');
+        }
+
+        return $addOn;
+    }
+
+    /**
      * A file the test needs, failing the test rather than carrying on with false.
      */
     protected function readFile(string $path) : string

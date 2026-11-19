@@ -112,7 +112,7 @@ class SetupSeedsBotListTest extends TestCase
 
     private function invokePostUpgrade() : void
     {
-        $setup = new Setup($this->app()->addOnManager()->getById('Hampel/KnownBots'), $this->app());
+        $setup = new Setup($this->knownBotsAddOn(), $this->app());
 
         $stateChanges = [];
         // a previous version above 6000030, so the one-off v6 e-mail cleanup does not run

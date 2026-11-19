@@ -82,7 +82,7 @@ class SetupCronRandomisingTest extends TestCase
 
     private function invokeSetup(string $method) : void
     {
-        $setup = new Setup($this->app()->addOnManager()->getById('Hampel/KnownBots'), $this->app());
+        $setup = new Setup($this->knownBotsAddOn(), $this->app());
 
         (new \ReflectionMethod($setup, $method))->invoke($setup);
     }

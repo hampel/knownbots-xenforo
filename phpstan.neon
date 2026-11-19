@@ -3,7 +3,7 @@ includes:
     - vendor/hampel/xenforo-phpstan/crates.neon
 
 parameters:
-    level: 7
+    level: 8
 
     paths:
         - .

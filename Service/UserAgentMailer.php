@@ -40,7 +40,8 @@ class UserAgentMailer extends AbstractService
             return 0;
         }
 
-        $version = $this->app->finder('XF:AddOn')->whereId('Hampel/KnownBots')->fetchOne()->version_string;
+        $addOn = $this->app->finder('XF:AddOn')->whereId('Hampel/KnownBots')->fetchOne();
+        $version = $addOn ? $addOn->version_string : '';
         $attachment = $this->createBotFile();
 
         // XenForo's mailer takes one recipient per message, so each address gets its own
