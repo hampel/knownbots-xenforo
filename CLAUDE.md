@@ -48,8 +48,11 @@ PHPStan comes from `hampel/xenforo-phpstan`. Run it from this directory with thi
 the count means nothing. `crates.neon` makes entity columns, options and route parameters magic,
 which silences a mistyped column as readily as a correct one. Each `ignoreErrors` entry carries its
 reason: the XenForo 2.2 SwiftMailer branch, which goes when the 2.2 floor does, XenForo's own
-docblock typing `Reader::get()`'s `$saveTo` as `null`, and a test that guards a constant against
-future edits.
+docblock typing `Reader::get()`'s `$saveTo` as `null`, the test framework typing `mock()` as a
+plain object, Seeder's Faker provider methods, and a test that guards a constant against future
+edits. **The analysis needs `Hampel/Seeder` installed beside this add-on**, because `scanFiles`
+names Seeder's Faker class for `Seed/` and `Factory/`, and a scanned file that is missing stops
+the run. Level 8 is deliberate; the reason is beside `level:` in `phpstan.neon`.
 
 **Types in shipped code are PHPDoc, never native declarations**, by Simon's decision of 2026-10-21.
 The add-on supports PHP 7.4 and XenForo 2.2, and a native parameter type on an override of an
@@ -203,6 +206,27 @@ API send aborts before that point, while an e-mail failure is not checked.
 Three entries in `_output/cron_entries/`, two of which (`FetchBots`, `SendAgents::send`) have their
 run times **randomised by `Setup.php` on every install and upgrade** — so customer sites do not all hit
 the API in the same minute. Do not "fix" the times in the JSON; they are seeds.
+
+## Seeding stored user agents
+
+**`Seed/AgentSeeder.php` fills `xf_knownbots_agent` through `Hampel/Seeder`, at whatever scale a
+check needs** — the reprocessing after a fetch, the purge cron and the send cron all scale with
+the table, and the memory fault fixed in 6.3.2 needed hundreds of thousands of rows to show. Its
+docblock lists the parameters; the `xenforo-addon-seeding` skill says where to run it.
+
+```bash
+php ../../../../cmd.php seeder:run Hampel/KnownBots:Agent --batch=knownbots-scale \
+    -p unidentified=100000 -p browsers=5000 -p days=120
+```
+
+- **Every row is marked sent unless `unsent` is given**, because unsent rows are what the send
+  cron posts to the KnownBots API. Seed unsent rows only in a sandbox with `knownBotsApi` pinned
+  to an address nothing answers on.
+- **No agent is longer than Seeder can record its key in**, 100 bytes as of Seeder 1.0.0b11 and
+  read from its schema. A longer one is recorded truncated and `seeder:clean` leaves the row
+  behind: on 2026-11-19 a probe on the development forum left 10 of 60 rows, removed by hand
+  against a checksum of the table, and the fault was reported to Seeder's session.
+- `build.json` removes `Seed/` and `Factory/` from the release, before the `*.md` move.
 
 ## Traps
 
