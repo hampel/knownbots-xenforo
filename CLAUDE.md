@@ -97,6 +97,12 @@ specific to this add-on:
 - **`Config::CRON_ENTRIES` is a hard-coded list of the three entries**, because both commands
   report an entry that has gone missing and a list read from the forum cannot say that something is
   absent. `tests/Unit/CronEntriesTest.php` keeps it in step with `_output/cron_entries/`.
+- **The checks live in `Check/HealthCheck.php`, and `validate` only renders them.** Each public
+  method returns `[outcome, label, detail]` rows. `Listener::adminApiValidate()` declares them to
+  the Admin API's validate endpoint, which runs the ones marked `api` and returns outcomes only.
+  All are marked except `apiToken()`, which reaches the API and can write to the error log. A new
+  check is declared in the same commit that adds it; `tests/Unit/ValidateDeclarationTest.php`
+  fails until it is.
 - **`validate` checks the API token without revalidating.** Revalidation writes a new token into
   the option value, and a command that reports on the configuration must not change it.
   `known-bots:check-token --revalidate` is the command that repairs a token.

@@ -164,6 +164,11 @@ A warning exits 0 by default, so `known-bots:validate && next-step` carries on p
 monitoring plugin convention, where 1 means warning and 2 means critical: here 1 always means a
 check failed, with the option and without it.
 
+The same checks are declared to any addon that runs a forum's self-checks over an API, so they can
+be read without a shell on the server. That way only each check's outcome is returned, never what
+it found. Every check runs except the API token check, which is listed as skipped, as it is under
+`--unattended`.
+
 #### Fetch Bots
 
 Fetch new bots via the API. Use this to run your own cron - does the same task that the supplied XenForo Cron job does.
