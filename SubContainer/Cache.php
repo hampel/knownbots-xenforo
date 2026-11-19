@@ -4,6 +4,9 @@ use Hampel\KnownBots\Cache\CodeCache;
 use Hampel\KnownBots\Cache\SimpleCache;
 use XF\SubContainer\AbstractSubContainer;
 
+/**
+ * @phpstan-import-type BotPayload from Api
+ */
 class Cache extends AbstractSubContainer
 {
     /**
@@ -55,7 +58,7 @@ class Cache extends AbstractSubContainer
     }
 
     /**
-     * @param array<string, mixed> $bots a validated payload
+     * @param BotPayload $bots a validated payload
      *
      * @return void
      */

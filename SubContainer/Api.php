@@ -7,6 +7,21 @@ use Hampel\KnownBots\XF\Data\Robot;
 use League\Flysystem\FilesystemInterface;
 use XF\SubContainer\AbstractSubContainer;
 
+/**
+ * The bot payload the API publishes and isValid() enforces: version 3, a build time, and five
+ * lists. maps and complex are keyed by needle and regex, bots by robot key, and ignored and
+ * browsers are plain lists of regexes.
+ *
+ * @phpstan-type BotPayload array{
+ *     version: int,
+ *     built: int,
+ *     maps: array<string, string>,
+ *     bots: array<string, array<string, string|null>>,
+ *     complex: array<string, string>,
+ *     ignored: array<int, string>,
+ *     browsers: array<int, string>
+ * }
+ */
 class Api extends AbstractSubContainer
 {
     /**
@@ -88,7 +103,7 @@ class Api extends AbstractSubContainer
      * @param bool $force ignore last-checked and fetch whether or not the payload has changed
      * @param bool $reprocess re-run stored user agents against the new definitions
      *
-     * @return array<string, mixed>|false|null the stored payload, false on a payload that was
+     * @return BotPayload|false|null the stored payload, false on a payload that was
      *     refused, or null when the API had nothing newer
      */
     public function fetchBots($force = false, $reprocess = true)
@@ -183,7 +198,7 @@ class Api extends AbstractSubContainer
     }
 
     /**
-     * @param array<string, mixed> $bots a payload isValid() has accepted
+     * @param BotPayload $bots a payload isValid() has accepted
      *
      * @return bool
      */
@@ -193,7 +208,7 @@ class Api extends AbstractSubContainer
     }
 
     /**
-     * @param array<string, mixed> $bots a payload isValid() has accepted, or []
+     * @param BotPayload|array{} $bots a payload isValid() has accepted, or []
      *
      * @return void
      */
@@ -217,7 +232,7 @@ class Api extends AbstractSubContainer
     }
 
     /**
-     * @return array<string, mixed> the payload on disk, or [] if there is not a valid one
+     * @return BotPayload|array{} the payload on disk, or [] if there is not a valid one
      */
     public function loadBots()
     {
@@ -245,6 +260,7 @@ class Api extends AbstractSubContainer
      * @param array<mixed> $bots a decoded payload, not yet trusted
      *
      * @return bool
+     * @phpstan-assert-if-true BotPayload $bots
      */
     protected function isValid(array $bots)
     {

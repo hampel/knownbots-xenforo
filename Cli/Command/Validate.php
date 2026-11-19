@@ -28,6 +28,8 @@ use Symfony\Component\Console\Output\OutputInterface;
  * Exit code: 1 if any check failed, 0 otherwise - a warning does not fail, so a gate can rely on
  * it. --strict makes a warning exit 2, for a monitor that wants to hear of one; it changes nothing
  * else, so a monitor passes --unattended as well.
+ *
+ * @phpstan-import-type BotPayload from Api
  */
 class Validate extends AbstractCommand
 {
@@ -162,7 +164,7 @@ class Validate extends AbstractCommand
 	 * that never reached the code cache leaves the forum running stock XenForo detection - which
 	 * looks like the add-on working and finds a fraction of the bots.
 	 *
-	 * @return array<string, mixed> the stored payload, or [] if there is not a usable one
+	 * @return BotPayload|array{} the stored payload, or [] if there is not a usable one
 	 */
 	private function definitions(): array
 	{
