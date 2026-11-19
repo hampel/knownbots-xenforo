@@ -58,4 +58,34 @@ class Listener
 			],
 		];
 	}
+
+	/**
+	 * Declares known-bots:validate's checks to the Admin API, which runs them over HTTP and returns
+	 * only their outcomes. Like the redaction event, it is fired only where the Admin API is
+	 * installed, so this adds no requirement.
+	 *
+	 * Every check but the API token is marked safe to run that way: they read and nothing more. The
+	 * token check reaches the author's API with this forum's credential and can write to the server
+	 * error log, so the Admin API lists it as skipped, as known-bots:validate --unattended does.
+	 *
+	 * @param array<string, mixed> $validators keyed by add-on id
+	 *
+	 * @return void
+	 */
+	public static function adminApiValidate(array &$validators)
+	{
+		$validators['Hampel/KnownBots'] = [
+			'class' => \Hampel\KnownBots\Check\HealthCheck::class,
+			'checks' => [
+				'environment' => ['label' => 'Environment', 'method' => 'environment', 'api' => true],
+				'definitions' => ['label' => 'Bot definitions and code cache', 'method' => 'definitions', 'api' => true],
+				'detection' => ['label' => 'Bot and browser detection', 'method' => 'detection', 'api' => true],
+				'storage' => ['label' => 'Stored user agents', 'method' => 'storage', 'api' => true],
+				'cron' => ['label' => 'Cron entries', 'method' => 'cron', 'api' => true],
+				'email' => ['label' => 'Email recipients', 'method' => 'email', 'api' => true],
+				'api_settings' => ['label' => 'API settings', 'method' => 'apiSettings', 'api' => true],
+				'api_token' => ['label' => 'API token accepted', 'method' => 'apiToken'],
+			],
+		];
+	}
 }
