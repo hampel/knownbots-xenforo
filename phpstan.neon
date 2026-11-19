@@ -14,6 +14,13 @@ parameters:
     paths:
         - .
 
+    # Seed/ and Factory/ extend the Seeder add-on, which is not a dependency, and call the Faker it
+    # vendors. Every add-on's vendor/ is left out of the scan, so the one class is named instead.
+    # A scanned file that is missing stops the analysis: this needs Hampel/Seeder installed beside
+    # this add-on, as it is on any install the seeders can run on
+    scanFiles:
+        - ../Seeder/vendor/fakerphp/faker/src/Faker/Generator.php
+
     excludePaths:
         analyseAndScan:
             - vendor (?)
@@ -42,6 +49,13 @@ parameters:
             identifier: argument.type
             message: '#Parameter \#3 \$saveTo of method XF\\Http\\Reader::get(Untrusted)?\(\) expects null, string given#'
             path: Api/KnownBots.php
+            count: 2
+        # Seeder adds its forum methods to Faker as a provider, which PHPStan cannot see; they
+        # are reported missing from Faker\Generator, though Seeder's README says they resolve
+        -
+            identifier: method.notFound
+            message: '#Faker\\Generator::(crawlerUserAgent|browserUserAgent)\(\)#'
+            path: Factory/AgentFactory.php
             count: 2
         # the test framework documents mock() as returning a plain object; it returns the Mockery
         # mock these properties are declared as
