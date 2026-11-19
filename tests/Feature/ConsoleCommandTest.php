@@ -3,6 +3,8 @@
 use Hampel\KnownBots\Cli\Command\CheckApiToken;
 use Hampel\KnownBots\Cli\Command\FetchBots;
 use Hampel\KnownBots\Cli\Command\TestBots;
+use Hampel\KnownBots\Exception\CustomerException;
+use Hampel\KnownBots\Exception\ServerException;
 use Hampel\KnownBots\SubContainer\Api;
 use Hampel\KnownBots\SubContainer\Cache;
 use Hampel\KnownBots\SubContainer\Log;
@@ -89,6 +91,36 @@ class ConsoleCommandTest extends TestCase
 
         $this->assertSame(Command::FAILURE, $tester->getStatusCode());
         $this->assertStringContainsString('refused', $tester->getDisplay());
+    }
+
+    public function test_the_fetch_command_fails_on_an_unavailable_api_without_writing_the_error_log() : void
+    {
+        $this->fakesErrors();
+        $this->mock('knownbots.api', Api::class, function ($mock)
+        {
+            $mock->expects('fetchBots')->once()->andThrow(new ServerException('fetching bots', 'Service Unavailable', 503));
+        });
+
+        $tester = $this->runConsoleCommand(FetchBots::class);
+
+        // still a failure for whoever runs it, but transient: the fetch cron treats it the same
+        $this->assertSame(Command::FAILURE, $tester->getStatusCode());
+        $this->assertStringContainsString('503', $tester->getDisplay());
+        $this->assertNoExceptionsLogged();
+    }
+
+    public function test_the_fetch_command_writes_any_other_failure_to_the_error_log() : void
+    {
+        $this->fakesErrors();
+        $this->mock('knownbots.api', Api::class, function ($mock)
+        {
+            $mock->expects('fetchBots')->once()->andThrow(new CustomerException('fetching bots', 'Forbidden', 403));
+        });
+
+        $tester = $this->runConsoleCommand(FetchBots::class);
+
+        $this->assertSame(Command::FAILURE, $tester->getStatusCode());
+        $this->assertExceptionLogged(CustomerException::class, 1);
     }
 
     public function test_the_token_check_command_refuses_when_the_api_is_not_configured() : void

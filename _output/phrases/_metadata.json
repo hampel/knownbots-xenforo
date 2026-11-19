@@ -235,9 +235,9 @@
     },
     "hampel_knownbots_sending_api_failed.txt": {
         "global_cache": false,
-        "version_id": 6000070,
-        "version_string": "6.0.0",
-        "hash": "2e38bb4609685b436335c7e340dd78d6"
+        "version_id": 6030211,
+        "version_string": "6.3.2a1",
+        "hash": "cbec5b0823432c7e1740308031ad8150"
     },
     "hampel_knownbots_successfully_updated.txt": {
         "global_cache": false,

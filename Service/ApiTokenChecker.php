@@ -1,6 +1,7 @@
 <?php namespace Hampel\KnownBots\Service;
 
 use Hampel\KnownBots\Exception\KnownBotsException;
+use Hampel\KnownBots\Exception\ServerException;
 use Hampel\KnownBots\Exception\UnauthorizedException;
 use Hampel\KnownBots\SubContainer\Api;
 use Hampel\KnownBots\SubContainer\Log;
@@ -12,6 +13,11 @@ class ApiTokenChecker extends AbstractService
      * @var string|null
      */
     protected $error = null;
+
+    /**
+     * @var bool
+     */
+    protected $unavailable = false;
 
     /**
      * @var string|null
@@ -109,6 +115,17 @@ class ApiTokenChecker extends AbstractService
         return $this->error;
     }
 
+    /**
+     * Whether the check failed because the API answered with a server error, rather than
+     * because it refused the token.
+     *
+     * @return bool
+     */
+    public function apiWasUnavailable()
+    {
+        return $this->unavailable;
+    }
+
     // -------------------------------------------------------------
 
     /**
@@ -116,8 +133,20 @@ class ApiTokenChecker extends AbstractService
      */
     protected function error(\Throwable $e)
     {
-        \XF::logException($e, false, 'Known Bots: ');
         $this->error = $e->getMessage();
+
+        if ($e instanceof ServerException)
+        {
+            $this->unavailable = true;
+
+            // a 5xx is the API down or overloaded, which passes, and the next run tries again.
+            // So it is a warning, as in the fetch cron, and not a server error log entry, which
+            // an outage would otherwise write on every forum at every run
+            $this->getLogger()->warning('Checking API token: the API was unavailable', ['exception' => $e]);
+            return false;
+        }
+
+        \XF::logException($e, false, 'Known Bots: ');
         $this->getLogger()->error('Checking API token failed', ['exception' => $e]);
         return false;
     }

@@ -1,5 +1,7 @@
 <?php namespace Tests\Unit;
 
+use Hampel\KnownBots\Exception\CustomerException;
+use Hampel\KnownBots\Exception\ServerException;
 use Hampel\KnownBots\Exception\UnauthorizedException;
 use Hampel\KnownBots\SubContainer\Api;
 use Hampel\KnownBots\SubContainer\Log;
@@ -62,6 +64,26 @@ class ApiTokenCheckerTest extends TestCase
 
         $this->assertSame('www.example.com', $this->checker()->checkToken(true));
         $this->assertNoExceptionsLogged();
+    }
+
+    public function test_an_unavailable_api_fails_the_check_without_writing_the_error_log() : void
+    {
+        $this->api->expects('checkApiToken')->once()->andThrow(new ServerException('checking API token', 'Service Unavailable', 503));
+        $this->api->expects('validate')->never();
+
+        $checker = $this->checker();
+
+        $this->assertFalse($checker->checkToken(true));
+        $this->assertNotEmpty($checker->getError());
+        $this->assertNoExceptionsLogged();
+    }
+
+    public function test_any_other_failure_is_written_to_the_error_log() : void
+    {
+        $this->api->expects('checkApiToken')->once()->andThrow(new CustomerException('checking API token', 'Forbidden', 403));
+
+        $this->assertFalse($this->checker()->checkToken(true));
+        $this->assertExceptionLogged(CustomerException::class, 1);
     }
 
     // ------------------------------------------------------------------

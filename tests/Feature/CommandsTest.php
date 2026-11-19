@@ -228,6 +228,30 @@ class CommandsTest extends TestCase
         $this->assertStringContainsString('Validation failed', $output);
     }
 
+    /**
+     * An API that is down says nothing about the token or this forum's configuration, and
+     * revalidating would not help, so it warns rather than fails.
+     */
+    public function test_an_unavailable_api_warns_that_the_token_could_not_be_checked() : void
+    {
+        $this->setOption('knownbotsSendUserAgents', [
+            'enabled' => true, 'validation_token' => 'made-up-token', 'api_token' => 'made-up-api-token',
+        ]);
+        $this->mockService('Hampel\KnownBots:ApiTokenChecker', function ($mock)
+        {
+            $mock->shouldIgnoreMissing();
+            $mock->expects('checkToken')->with(false)->once()->andReturns(false);
+            $mock->expects('apiWasUnavailable')->andReturns(true);
+            $mock->expects('getError')->andReturns('503 Service Unavailable');
+        });
+
+        [$code, $output] = $this->invoke(new Validate());
+
+        $this->assertSame(0, $code);
+        $this->assertMatchesRegularExpression('/\[warn\] API token check +the API was unavailable, so the token could not be checked: 503 Service Unavailable/', $output);
+        $this->assertStringNotContainsString('--revalidate', $output);
+    }
+
     public function test_a_missing_payload_fails() : void
     {
         $this->mockFs('internal-data', function ($mock)

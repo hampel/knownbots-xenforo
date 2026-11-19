@@ -175,7 +175,11 @@ validation. Neither belongs in production.
 `Exception/KnownBotsException` → `Request` / `Server` / `Customer` → `Unauthorized` (a subclass of
 `Customer`). `Api/KnownBots.php` throws; every caller catches. The convention every caller follows:
 
-- `ServerException` (HTTP 5xx) is transient — log a warning, no XF error log entry.
+- `ServerException` (HTTP 5xx) is transient — log a warning, no XF error log entry. The fetch cron,
+  `known-bots:fetch`, and the `error()` of both services below do this, and the services' callers
+  still see the failure. `ApiTokenChecker::apiWasUnavailable()` says which it was, so `validate`
+  warns on an outage rather than failing and suggesting a revalidation that cannot help. Until
+  6.3.2 only the fetch cron did this, so an outage wrote the error log at every send.
 - `UnauthorizedException` (401) means revalidate. `Service/ApiTokenChecker` and
   `Service/UserAgentSender` implement the same three-step dance: try, revalidate on 401, retry once;
   on the second failure everything is an error.

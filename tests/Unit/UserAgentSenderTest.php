@@ -81,11 +81,34 @@ class UserAgentSenderTest extends TestCase
 
     public function test_any_other_failure_stops_without_revalidating() : void
     {
-        $this->api->expects('sendUserAgents')->once()->andThrow(new ServerException('sending user agents', 'Service Unavailable', 503));
+        $this->api->expects('sendUserAgents')->once()->andThrow(new CustomerException('sending user agents', 'Bad Request', 400));
         $this->api->expects('validate')->never();
 
         $this->assertFalse($this->sender()->sendUserAgents());
-        $this->assertExceptionLogged(ServerException::class, 1);
+        $this->assertExceptionLogged(CustomerException::class, 1);
+    }
+
+    public function test_an_unavailable_api_fails_the_send_without_writing_the_error_log() : void
+    {
+        $this->api->expects('sendUserAgents')->once()->andThrow(new ServerException('sending user agents', 'Service Unavailable', 503));
+        $this->api->expects('validate')->never();
+
+        $sender = $this->sender();
+
+        // transient: the agents stay unsent and the next run tries again
+        $this->assertFalse($sender->sendUserAgents());
+        $this->assertNotEmpty($sender->getError());
+        $this->assertNoExceptionsLogged();
+    }
+
+    public function test_an_unavailable_api_during_revalidation_does_not_write_the_error_log() : void
+    {
+        $this->api->expects('sendUserAgents')->once()->andThrow($this->unauthorized());
+        $this->api->expects('validate')->once()->andThrow(new ServerException('validating license token', 'Bad Gateway', 502));
+        $this->api->expects('updateApiToken')->never();
+
+        $this->assertFalse($this->sender()->sendUserAgents());
+        $this->assertNoExceptionsLogged();
     }
 
     // ------------------------------------------------------------------

@@ -389,10 +389,22 @@ class HealthCheck
 		$domain = $checker->checkToken(false);
 
 		$failed = $domain === false;
-		$rows = [$failed
-			? [self::FAIL, 'API token check', 'the API refused it: ' . strtok((string) $checker->getError(), "\n")
-				. ' - try known-bots:check-token --revalidate']
-			: [self::OK, 'API token check', "accepted by the API for domain {$domain}"]];
+		$error = strtok((string) $checker->getError(), "\n");
+		if (!$failed)
+		{
+			$rows = [[self::OK, 'API token check', "accepted by the API for domain {$domain}"]];
+		}
+		elseif ($checker->apiWasUnavailable())
+		{
+			// a server error says nothing about the token or this forum, and revalidating would
+			// not help: the next check, or the next send, finds out
+			$rows = [[self::WARN, 'API token check', 'the API was unavailable, so the token could not be checked: ' . $error]];
+		}
+		else
+		{
+			$rows = [[self::FAIL, 'API token check', 'the API refused it: ' . $error
+				. ' - try known-bots:check-token --revalidate']];
+		}
 
 		$errors = $db->fetchAll('SELECT message FROM xf_error_log WHERE error_id > ? ORDER BY error_id', $errorsBefore);
 		if (!$errors)

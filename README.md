@@ -150,7 +150,8 @@ The API token check reaches the KnownBots API with your forum's token, because o
 answer proves that the token works. Use the `--unattended` option to skip it, for a deployment or
 cron gate with nobody watching; every other check still runs. It never revalidates: writing a new
 token into your options is a change, and this command does not make changes. Use
-`known-bots:check-token --revalidate` for that.
+`known-bots:check-token --revalidate` for that. If the API is unavailable, the check warns rather
+than fails: the token could not be checked, but nothing on your forum is wrong.
 
 The exit code is the part a script reads:
 

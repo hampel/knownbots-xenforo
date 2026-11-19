@@ -1,1 +1,1 @@
-Sending user agents via API failed - see server logs for details
+Sending user agents via API failed. If the KnownBots API was unavailable they stay unsent and go on the next run; otherwise the server error log has the details.
