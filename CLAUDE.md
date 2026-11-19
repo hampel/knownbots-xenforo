@@ -33,7 +33,7 @@ composer install                              # vendor/ is gitignored; required 
 vendor/bin/phpunit
 vendor/bin/phpunit --testsuite Unit           # or Feature
 vendor/bin/phpunit --filter RobotTest
-composer analyse                              # PHPStan, level 6; clean as of 6.3.2a1
+composer analyse                              # PHPStan, level 8; clean as of 6.3.2a1
 vendor/bin/xenforo-phpstan generate --check  # read-only: is the forum's generated set current?
 composer generate                             # after a XenForo upgrade or a class extension changes
 ```
