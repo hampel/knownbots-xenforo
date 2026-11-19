@@ -7,6 +7,8 @@ CHANGELOG
 * bugfix: `known-bots:import` stopped reading at the first blank line in its input, so every user agent after it was silently skipped and the count it reported covered only the lines before the gap. Blank lines are now skipped and the whole file is read
 * bugfix: `known-bots:parse` had the same fault - a blank line in a log file or on stdin ended the run early, and nothing in the output said so. It now reads to the end of the input, or until `--limit` is reached
 * bugfix: the fetch cron could exhaust PHP's memory limit on a forum with a large number of stored user agents, because reprocessing them after new bot definitions arrived loaded every one at once. They are now reprocessed in batches, and memory use no longer grows with the number stored. The send cron reads them more cheaply too
+* bugfix: when the API sent bot data that failed validation, the "update bots" admin tool and `known-bots:fetch` crashed with an error instead of reporting it. Both now say the data was refused and that the server error log has the details, and the command exits with a failure
+* bugfix: a user agent long enough to make a browser pattern fail to run was taken for a real browser, so it was never stored and reprocessing deleted it. It is now treated as unrecognised
 
 6.3.1 (2026-10-16)
 ------------------
