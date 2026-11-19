@@ -49,11 +49,11 @@ the count means nothing. `crates.neon` makes entity columns, options and route p
 which silences a mistyped column as readily as a correct one. Each `ignoreErrors` entry carries its
 reason: the XenForo 2.2 SwiftMailer branch, which goes when the 2.2 floor does, XenForo's own
 docblock typing `Reader::get()`'s `$saveTo` as `null`, the test framework typing `mock()` as a
-plain object, Seeder's Faker provider methods, and a test that guards a constant against future
-edits. **The analysis needs `Hampel/Seeder` installed beside this add-on**, because `scanFiles`
-names Seeder's Faker class for `Seed/` and `Factory/`, and a scanned file that is missing stops
-the run. Seeder's `phpstan/faker.stub` (1.0.0b12) is not used: its array types carry no value
-type, which PHPStan reports at level 6 and above and will not let an ignore silence. Level 8 is deliberate; the reason is beside `level:` in `phpstan.neon`.
+plain object, and a test that guards a constant against future edits. **The analysis needs
+`Hampel/Seeder` 1.0.0b13 or later installed beside this add-on**, because `scanFiles` names
+Seeder's Faker class for `Seed/` and `Factory/` and `stubFiles` names Seeder's Faker stub, and a
+file that is missing stops the run. b12's stub must not be used: its untyped arrays are
+non-ignorable errors at level 6 and above. Level 8 is deliberate; the reason is beside `level:` in `phpstan.neon`.
 
 **Types in shipped code are PHPDoc, never native declarations**, by Simon's decision of 2026-10-21.
 The add-on supports PHP 7.4 and XenForo 2.2, and a native parameter type on an override of an
