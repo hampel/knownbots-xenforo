@@ -69,15 +69,19 @@ class Agent extends Repository
     }
 
     /**
+     * Read as plain strings rather than entities: hydrating each one costs about 1 KB, and only
+     * the user agent itself is wanted.
+     *
      * @return list<string>
      */
     public function getUserAgentsForSending()
     {
-        return $this->agentFinder()
-            ->where('sent', 0)
-            ->order('last_updated', 'DESC')
-            ->fetch()
-            ->pluckNamed('user_agent');
+        return $this->db()->fetchAllColumn("
+            SELECT user_agent
+            FROM xf_knownbots_agent
+            WHERE sent = 0
+            ORDER BY last_updated DESC
+        ");
     }
 
     /**
