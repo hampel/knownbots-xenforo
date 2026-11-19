@@ -80,6 +80,9 @@ class AgentFactory extends AbstractBulkFactory
 	 * Real browsers stored with no robot key, as 6.3.0 stored every visitor on a forum upgraded
 	 * from XenForo 1. Reprocessing deletes them, which makes them the rows to seed when testing it.
 	 *
+	 * The count is a ceiling: Faker draws from a fixed set of browser strings, and a repeat is the
+	 * same row. 5000 asked for made 4579 on 2026-11-20, so read the table rather than the count.
+	 *
 	 * @return static
 	 */
 	public function browsers(int $count)
@@ -195,7 +198,9 @@ class AgentFactory extends AbstractBulkFactory
 			'user_agent' => substr($agent, 0, 512),
 			'robot_key' => $robotKey,
 			'last_updated' => mktime(0, 0, 0, $today['mon'], $today['mday'] - $daysAgo, $today['year']),
-			'sent' => $faker->randomFloat(4, 0, 1) < $this->unsent ? 0 : 1,
+			// randomFloat() can return 1.0, which no share below it selects: so a share of 1 is
+			// every row rather than all but about one in 10,000
+			'sent' => $this->unsent >= 1 || $faker->randomFloat(4, 0, 1) < $this->unsent ? 0 : 1,
 		];
 	}
 

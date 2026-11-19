@@ -16,7 +16,8 @@ use Hampel\Seeder\Seed\AbstractSeeder;
  *                   what the add-on collects and sends (1000)
  *     bots          crawlers it does recognise, stored with their robot key (100)
  *     browsers      real browsers stored with no robot key, as 6.3.0 stored every visitor on a
- *                   forum upgraded from XenForo 1; reprocessing deletes them (0)
+ *                   forum upgraded from XenForo 1; reprocessing deletes them. A ceiling: Faker's
+ *                   browser strings repeat, and a repeat is one row (0)
  *     unsent        the percentage of rows not yet sent, which the send cron posts to the
  *                   KnownBots API (0)
  *     days          last seen across this many days back from today; more than the retention
