@@ -4,6 +4,7 @@ CHANGELOG
 6.3.2 (YYYY-MM-DD)
 ------------------
 
+* `known-bots:validate`'s checks are now declared to any addon that runs a forum's self-checks over an API, so they can be read without a shell on the server. Only each check's outcome is returned, and the API token check, which reaches the KnownBots API, is listed as skipped
 * bugfix: `known-bots:import` stopped reading at the first blank line in its input, so every user agent after it was silently skipped and the count it reported covered only the lines before the gap. Blank lines are now skipped and the whole file is read
 * bugfix: `known-bots:parse` had the same fault - a blank line in a log file or on stdin ended the run early, and nothing in the output said so. It now reads to the end of the input, or until `--limit` is reached
 * bugfix: the fetch cron could exhaust PHP's memory limit on a forum with a large number of stored user agents, because reprocessing them after new bot definitions arrived loaded every one at once. They are now reprocessed in batches, and memory use no longer grows with the number stored. The send cron reads them more cheaply too
