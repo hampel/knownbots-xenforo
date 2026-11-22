@@ -7,9 +7,27 @@ parameters:
     # what it reports in shipped code is a value the framework hands over as mixed: a
     # sub-container lookup, a Symfony console option, an option sub-value, fetchAllColumn().
     # Answering those is a type-check guard in each small getter, which documents nothing the
-    # surrounding PHPDoc does not already say. Revisit if the PHPStan package types the add-on's
-    # own container keys
+    # surrounding PHPDoc does not already say. The container lookups are typed by the map below
+    # since 0.11; the rest still come from the framework as mixed
     level: 8
+
+    # The add-on's own container keys, as each closure in Listener and SubContainer/ returns them.
+    # An unchecked claim, like a @var: change it with the closure
+    xenforo:
+        container:
+            knownbots.api: Hampel\KnownBots\SubContainer\Api
+            knownbots.cache: Hampel\KnownBots\SubContainer\Cache
+            knownbots.log: Hampel\KnownBots\SubContainer\Log
+        subContainers:
+            Hampel\KnownBots\SubContainer\Api:
+                bots: Hampel\KnownBots\Api\KnownBots
+                local: string
+                domain: string
+            Hampel\KnownBots\SubContainer\Cache:
+                code.cache: Hampel\KnownBots\Cache\CodeCache
+                simple.cache: Hampel\KnownBots\Cache\SimpleCache
+            Hampel\KnownBots\SubContainer\Log:
+                log: Psr\Log\LoggerInterface
 
     paths:
         - .

@@ -53,7 +53,8 @@ edits. **The analysis needs
 `Hampel/Seeder` 1.0.0b13 or later installed beside this add-on**, because `scanFiles` names
 Seeder's Faker class for `Seed/` and `Factory/` and `stubFiles` names Seeder's Faker stub, and a
 file that is missing stops the run. b12's stub must not be used: its untyped arrays are
-non-ignorable errors at level 6 and above. Level 8 is deliberate; the reason is beside `level:` in `phpstan.neon`.
+non-ignorable errors at level 6 and above. **A new container key goes into the `xenforo:` map in `phpstan.neon`** in the same commit as
+its closure: the map is a claim PHPStan cannot check, and a key left out reads as `mixed`. Level 8 is deliberate; the reason is beside `level:` in `phpstan.neon`.
 
 **Types in shipped code are PHPDoc, never native declarations**, by Simon's decision of 2026-10-21.
 The add-on supports PHP 7.4 and XenForo 2.2, and a native parameter type on an override of an
