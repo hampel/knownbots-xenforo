@@ -47,9 +47,8 @@ PHPStan comes from `hampel/xenforo-phpstan`. Run it from this directory with thi
 `vendor/bin/phpstan`; from anywhere else the test framework's symbols load from the wrong tree and
 the count means nothing. `crates.neon` makes entity columns, options and route parameters magic,
 which silences a mistyped column as readily as a correct one. Each `ignoreErrors` entry carries its
-reason: the XenForo 2.2 SwiftMailer branch, which goes when the 2.2 floor does, the test
-framework typing `mock()` as a plain object, and a test that guards a constant against future
-edits. **The analysis needs
+reason: the XenForo 2.2 SwiftMailer branch, which goes when the 2.2 floor does, and a test that
+guards a constant against future edits. **The analysis needs
 `Hampel/Seeder` 1.0.0b13 or later installed beside this add-on**, because `scanFiles` names
 Seeder's Faker class for `Seed/` and `Factory/` and `stubFiles` names Seeder's Faker stub, and a
 file that is missing stops the run. b12's stub must not be used: its untyped arrays are
