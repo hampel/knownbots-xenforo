@@ -170,20 +170,36 @@ or `\XF::app()->container('knownbots.cache')`:
 trusted** so localhost is reachable; `$config['knownBotsDomain']` fakes the board URL for license
 validation. Neither belongs in production.
 
-### Errors: the type carries the retry policy
+### Errors: a failure that can pass waits three days, and one that cannot is reported at once
 
-`Exception/KnownBotsException` → `Request` / `Server` / `Customer` → `Unauthorized` (a subclass of
-`Customer`). `Api/KnownBots.php` throws; every caller catches. The convention every caller follows:
+`Exception/KnownBotsException` → `Request` / `Server` / `Customer` / `Response` → `Unauthorized` (a
+subclass of `Customer`). `Api/KnownBots.php` throws; every caller catches.
 
-- `ServerException` (HTTP 5xx) is transient — log a warning, no XF error log entry. The fetch cron,
-  `known-bots:fetch`, and the `error()` of both services below do this, and the services' callers
-  still see the failure. `ApiTokenChecker::apiWasUnavailable()` says which it was, so `validate`
-  warns on an outage rather than failing and suggesting a revalidation that cannot help. Until
-  6.3.2 only the fetch cron did this, so an outage wrote the error log at every send.
-- `UnauthorizedException` (401) means revalidate. `Service/ApiTokenChecker` and
+**`isTransient()` on the exception says whether the failure can pass by itself.** True for a 5xx,
+a 429, cURL errors 6, 7, 28, 52 and 56 (DNS, connect, timeout, empty reply, reset), and the
+untrusted reader's `not requestable (dns)`. False for everything else: any other 4xx, a TLS or
+certificate failure, a private address, and a `ResponseException`, which is a 200 whose body is not
+JSON - a proxy or captive page answering for the API. Until 6.3.3 that read as "no updates" on
+every fetch, indefinitely.
+
+**`Api\Failures` records when each path started failing**, `fetch` and `send` apart, in the simple
+cache beside `last-checked`. `SubContainer\Api::contacting()` starts the clock on a failure and
+stops it on any answer, a 304 included. `shouldReport()` is true for a failure that is not
+transient, or for one whose path has been failing for `GRACE_DAYS` (3, by Simon's decision of
+2026-11-29: three daily runs in a row). Simon's rule is that a fault which will not resolve by
+itself fails loudly.
+
+- **The fetch cron, `known-bots:fetch` and `UserAgentSender::error()`** log a warning when
+  `shouldReport()` is false, and otherwise log an error and `\XF::logException()`, prefixed with
+  `note()` when a transient failure is reported only because it lasted.
+- **`ApiTokenChecker` never writes the error log for a transient failure**, because a person or
+  the Admin API reads its answer; `apiWasUnavailable()` says so, and `validate` warns rather than
+  suggesting a revalidation that cannot help. A lasting send failure is reported by the send cron.
+- **`known-bots:validate` reports both clocks** as `fetch contact` and `send contact`: warn while
+  failing, fail once past `GRACE_DAYS`. Read from the cache, so nothing is sent.
+- **`UnauthorizedException` (401) means revalidate.** `Service/ApiTokenChecker` and
   `Service/UserAgentSender` implement the same three-step dance: try, revalidate on 401, retry once;
   on the second failure everything is an error.
-- Anything else — log an error *and* `\XF::logException()`.
 
 Revalidation writes the new API token back into the option value via `SubContainer\Api::updateApiToken()`
 → `Option\SendUserAgents::set()`. **The API token lives inside the `knownbotsSendUserAgents` option**,

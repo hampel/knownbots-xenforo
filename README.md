@@ -101,8 +101,15 @@ addon to log what this addon does. Without it, nothing is logged.
 
 At the `info` level, which is what a forum would normally run, each unit of work is recorded with its
 counts: bots fetched from the API, user agents sent to the API, emailed or marked as sent, and old user
-agents purged. A failure is recorded at `error`, and an API that is briefly unavailable at `warning`, so a
+agents purged. A failure is recorded at `error`. A failure that can pass by itself - the API down, or your
+server unable to reach it for a while - is recorded at `warning`, and the next run tries again, so a
 temporary outage is not reported as a fault.
+
+**A failure that cannot pass by itself is written to XenForo's server error log at once**: the API refusing
+the request, a certificate problem, or something other than the API answering in its place. **One that
+can pass is written there too once it has lasted three days**, because by then it is not passing - the
+usual causes are a firewall, a proxy or DNS on your server. `known-bots:validate` shows how long fetching
+and sending have been failing, as `fetch contact` and `send contact`.
 
 **At the `debug` level this addon records an entry for every user agent it stores, including the user agent
 itself.** Two things follow from that. On a busy forum it is one entry for every page view by a visitor
@@ -150,7 +157,7 @@ The API token check reaches the KnownBots API with your forum's token, because o
 answer proves that the token works. Use the `--unattended` option to skip it, for a deployment or
 cron gate with nobody watching; every other check still runs. It never revalidates: writing a new
 token into your options is a change, and this command does not make changes. Use
-`known-bots:check-token --revalidate` for that. If the API is unavailable, the check warns rather
+`known-bots:check-token --revalidate` for that. If the API cannot be reached, the check warns rather
 than fails: the token could not be checked, but nothing on your forum is wrong.
 
 The exit code is the part a script reads:
