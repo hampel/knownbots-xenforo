@@ -10,7 +10,8 @@ use Tests\TestCase;
  * returns 0 skipped / 1 inserted / 2 updated, which callers branch on.
  *
  * clearAllUserAgents() is deliberately not tested here: it is a TRUNCATE, which commits
- * implicitly and would both escape the rollback and empty the real table.
+ * implicitly and would both escape the rollback and empty the real table. ClearUserAgentsTest
+ * covers it over a mocked database.
  */
 class AgentRepositoryTest extends TestCase
 {

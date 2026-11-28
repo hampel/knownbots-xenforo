@@ -187,7 +187,14 @@ class Agent extends Repository
      */
     public function clearAllUserAgents()
     {
-        return $this->db()->emptyTable('xf_knownbots_agent');
+        // count first: emptyTable() is a TRUNCATE unless the forum configures otherwise, and a
+        // TRUNCATE reports no affected rows, so its own count is always 0
+        $db = $this->db();
+        $rows = intval($db->fetchOne('SELECT COUNT(*) FROM xf_knownbots_agent'));
+
+        $db->emptyTable('xf_knownbots_agent');
+
+        return $rows;
     }
 
     /**
