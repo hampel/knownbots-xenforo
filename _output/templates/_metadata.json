@@ -1,4 +1,9 @@
 {
+    "admin/hampel_knownbots_confirm.html": {
+        "version_id": 6030311,
+        "version_string": "6.3.3a1",
+        "hash": "8d5accf9800aa6f3cbb518e534e0182b"
+    },
     "admin/hampel_knownbots_detect.html": {
         "version_id": 5000034,
         "version_string": "5.0.0 Beta 4",

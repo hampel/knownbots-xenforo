@@ -13,8 +13,9 @@ use XF\Mvc\Reply\Message;
 
 /**
  * The add-on's admin tools, reached the way an administrator reaches them - through the router,
- * so each action's own permission check runs. GET pages go through dispatch(); the actions that
- * act on data are called directly, since XenForo requires a CSRF token for a POST.
+ * so each action's own permission check runs. The four that change data - fetch, send, purge and
+ * clear - only ask for confirmation when opened, and act on the form's POST, which carries the
+ * CSRF token dispatch() sends.
  */
 class AdminToolsTest extends TestCase
 {
@@ -73,7 +74,64 @@ class AdminToolsTest extends TestCase
             'new' => ['tools/hampel-knownbots-new'],
             'markdown' => ['tools/hampel-knownbots-md'],
             'fetch' => ['tools/hampel-knownbots-fetch'],
+            'send' => ['tools/hampel-knownbots-send'],
+            'purge' => ['tools/hampel-knownbots-purge'],
+            'clear' => ['tools/hampel-knownbots-clear'],
         ];
+    }
+
+    /**
+     * Each tool that changes data, and the call that does the change. A link to one used to act as
+     * soon as it was opened, with no confirmation and no CSRF check.
+     *
+     * @return array<string, array{string, string, string}>
+     */
+    public static function dataChangingTools() : array
+    {
+        return [
+            'fetch' => ['tools/hampel-knownbots-fetch', 'api', 'fetchBots'],
+            'send' => ['tools/hampel-knownbots-send', 'repository', 'getUserAgentsForSending'],
+            'purge' => ['tools/hampel-knownbots-purge', 'repository', 'purgeUserAgents'],
+            'clear' => ['tools/hampel-knownbots-clear', 'repository', 'clearAllUserAgents'],
+        ];
+    }
+
+    #[DataProvider('dataChangingTools')]
+    public function test_opening_a_tool_that_changes_data_only_asks_to_confirm(string $route, string $where, string $method) : void
+    {
+        $this->setOption('knownbotsStoreUserAgents', ['enabled' => true, 'days' => 90]);
+        $this->expectsNoCall($where, $method);
+
+        $reply = $this->dispatch($route, 'admin');
+
+        $this->assertReplyIsView($reply);
+        $this->assertReplyTemplate($reply, 'hampel_knownbots_confirm');
+        $this->assertSame($route, $this->replyParam($reply, 'confirmRoute'));
+    }
+
+    #[DataProvider('dataChangingTools')]
+    public function test_a_post_without_a_csrf_token_changes_nothing(string $route, string $where, string $method) : void
+    {
+        $this->setOption('knownbotsStoreUserAgents', ['enabled' => true, 'days' => 90]);
+        $this->expectsNoCall($where, $method);
+
+        $reply = $this->dispatchWithoutCsrfToken($route, 'admin', [], [], 'POST');
+
+        $this->assertReplyIsError($reply, 400);
+    }
+
+    public function test_the_confirmation_page_renders_a_form_posting_back_to_the_tool() : void
+    {
+        $this->setOption('knownbotsStoreUserAgents', ['enabled' => true, 'days' => 90]);
+
+        $reply = $this->dispatch('tools/hampel-knownbots-clear', 'admin');
+        $html = $this->renderReply($reply);
+
+        $this->assertNoTemplateErrors();
+        $this->assertSee($html, 'method="post"', false);
+        $this->assertSee($html, 'name="_xfToken"', false);
+        $this->assertSee($html, 'tools/hampel-knownbots-clear', false);
+        $this->assertSeeText($html, 'Clear all user agents');
     }
 
     public function test_the_bot_markdown_tool_renders() : void
@@ -163,7 +221,7 @@ class AdminToolsTest extends TestCase
             ]);
         });
 
-        $reply = $this->dispatch('tools/hampel-knownbots-fetch', 'admin');
+        $reply = $this->post('tools/hampel-knownbots-fetch');
 
         $this->assertReplyIsMessage($reply);
     }
@@ -175,7 +233,7 @@ class AdminToolsTest extends TestCase
             $mock->expects('fetchBots')->once()->andReturns(null);
         });
 
-        $this->assertReplyIsMessage($this->dispatch('tools/hampel-knownbots-fetch', 'admin'));
+        $this->assertReplyIsMessage($this->post('tools/hampel-knownbots-fetch'));
     }
 
     public function test_fetching_bots_reports_a_refused_payload_rather_than_counting_it() : void
@@ -186,7 +244,7 @@ class AdminToolsTest extends TestCase
             $mock->expects('fetchBots')->once()->andReturns(false);
         });
 
-        $reply = $this->dispatch('tools/hampel-knownbots-fetch', 'admin');
+        $reply = $this->post('tools/hampel-knownbots-fetch');
 
         $this->assertReplyIsMessage($reply);
         $this->assertStringContainsString('failed validation', (string) $reply->getMessage());
@@ -199,7 +257,7 @@ class AdminToolsTest extends TestCase
             $mock->expects('fetchBots')->once()->andThrow(new ServerException('fetching bots', 'the api is down', 503));
         });
 
-        $this->assertReplyIsMessage($this->dispatch('tools/hampel-knownbots-fetch', 'admin'));
+        $this->assertReplyIsMessage($this->post('tools/hampel-knownbots-fetch'));
     }
 
     public function test_clearing_user_agents_reports_the_row_count() : void
@@ -209,7 +267,7 @@ class AdminToolsTest extends TestCase
             $mock->expects('clearAllUserAgents')->once()->andReturns(7);
         });
 
-        $this->assertReplyIsMessage($this->callAction(self::CONTROLLER, 'HampelKnownBotsClear', 'admin'));
+        $this->assertReplyIsMessage($this->post('tools/hampel-knownbots-clear'));
     }
 
     public function test_purging_user_agents_reports_the_row_count() : void
@@ -220,7 +278,7 @@ class AdminToolsTest extends TestCase
             $mock->expects('purgeUserAgents')->with(90)->once()->andReturns(3);
         });
 
-        $this->assertReplyIsMessage($this->callAction(self::CONTROLLER, 'HampelKnownBotsPurge', 'admin'));
+        $this->assertReplyIsMessage($this->post('tools/hampel-knownbots-purge'));
     }
 
     public function test_purging_says_so_when_the_retention_period_is_zero() : void
@@ -233,7 +291,7 @@ class AdminToolsTest extends TestCase
             $mock->expects('purgeUserAgents')->never();
         });
 
-        $reply = $this->callAction(self::CONTROLLER, 'HampelKnownBotsPurge', 'admin');
+        $reply = $this->post('tools/hampel-knownbots-purge');
 
         $this->assertInstanceOf(Message::class, $reply);
         $this->assertStringContainsString('not automatically purged', (string) $reply->getMessage());
@@ -247,7 +305,7 @@ class AdminToolsTest extends TestCase
             $mock->expects('markUserAgentsSent')->never();
         });
 
-        $this->assertReplyIsMessage($this->callAction(self::CONTROLLER, 'HampelKnownBotsSend', 'admin'));
+        $this->assertReplyIsMessage($this->post('tools/hampel-knownbots-send'));
     }
 
     public function test_sending_by_email_marks_the_agents_sent() : void
@@ -261,11 +319,34 @@ class AdminToolsTest extends TestCase
             $mock->expects('markUserAgentsSent')->once()->with(['agent-one'])->andReturns(1);
         });
 
-        $this->assertReplyIsMessage($this->callAction(self::CONTROLLER, 'HampelKnownBotsSend', 'admin'));
+        $this->assertReplyIsMessage($this->post('tools/hampel-knownbots-send'));
         $this->assertMailSentTimes(1);
     }
 
     // ------------------------------------------------------------------
+
+    private function post(string $route) : AbstractReply
+    {
+        return $this->dispatch($route, 'admin', [], [], 'POST');
+    }
+
+    private function expectsNoCall(string $where, string $method) : void
+    {
+        if ($where === 'api')
+        {
+            $this->mock('knownbots.api', Api::class, function ($mock) use ($method)
+            {
+                $mock->expects($method)->never();
+            });
+
+            return;
+        }
+
+        $this->mockRepository('Hampel\KnownBots:Agent', function ($mock) use ($method)
+        {
+            $mock->expects($method)->never();
+        });
+    }
 
     private function detect(string $userAgent) : AbstractReply
     {

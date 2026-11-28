@@ -1,0 +1,1 @@
+Delete the stored user agents not seen in the last {days} days?

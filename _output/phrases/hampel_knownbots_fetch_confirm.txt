@@ -1,0 +1,1 @@
+Check the Known Bots API for new bot definitions now? If there are any, the bot list is rebuilt from them.

@@ -16,6 +16,23 @@ class Tools extends XFCP_Tools
 {
     // TODO: move this to its own controller
 
+    /**
+     * The page a tool that changes data shows when its link is opened. Only the form's POST does
+     * the work: XenForo checks a POST for a CSRF token and an opened link for nothing, so a tool
+     * that acted on the link ran from any link to it, and from a stray click, with no question.
+     *
+     * @param string $confirmRoute the tool's own route, which the form posts back to
+     * @param \XF\Phrase $title
+     * @param \XF\Phrase $message
+     *
+     * @return \XF\Mvc\Reply\View
+     */
+    protected function hampelKnownBotsConfirm($confirmRoute, $title, $message)
+    {
+        $viewParams = compact('confirmRoute', 'title', 'message');
+        return $this->view('Hampel\KnownBots:Tools\Confirm', 'hampel_knownbots_confirm', $viewParams);
+    }
+
 	/**
 	 * @return \XF\Mvc\Reply\View
 	 */
@@ -36,12 +53,21 @@ class Tools extends XFCP_Tools
 	}
 
     /**
-     * @return \XF\Mvc\Reply\Message
+     * @return \XF\Mvc\Reply\Message|\XF\Mvc\Reply\View
      */
     public function actionHampelKnownBotsFetch()
     {
         $this->setSectionContext('hampelKnownBotsList');
         $this->assertAdminPermission('knownbots');
+
+        if (!$this->isPost())
+        {
+            return $this->hampelKnownBotsConfirm(
+                'tools/hampel-knownbots-fetch',
+                \XF::phrase('hampel_knownbots_fetch'),
+                \XF::phrase('hampel_knownbots_fetch_confirm')
+            );
+        }
 
         try
         {
@@ -160,12 +186,21 @@ class Tools extends XFCP_Tools
 	}
 
 	/**
-	 * @return \XF\Mvc\Reply\Message
+	 * @return \XF\Mvc\Reply\Message|\XF\Mvc\Reply\View
 	 */
 	public function actionHampelKnownBotsSend()
 	{
 		$this->setSectionContext('hampelKnownBotsNew');
         $this->assertAdminPermission('knownbots');
+
+        if (!$this->isPost())
+        {
+            return $this->hampelKnownBotsConfirm(
+                'tools/hampel-knownbots-send',
+                \XF::phrase('hampel_knownbots_send_agents'),
+                \XF::phrase('hampel_knownbots_send_confirm')
+            );
+        }
 
 		$repo = $this->getAgentRepo();
 
@@ -196,10 +231,11 @@ class Tools extends XFCP_Tools
 	}
 
     /**
-     * @return \XF\Mvc\Reply\Message
+     * @return \XF\Mvc\Reply\Message|\XF\Mvc\Reply\View
      */
     public function actionHampelKnownBotsPurge()
     {
+        $this->setSectionContext('hampelKnownBotsNew');
         $this->assertAdminPermission('knownbots');
 
         $days = StoreUserAgents::daysUntilPurge();
@@ -211,17 +247,36 @@ class Tools extends XFCP_Tools
             return $this->message(\XF::phrase('hampel_knownbots_purge_disabled'));
         }
 
+        if (!$this->isPost())
+        {
+            return $this->hampelKnownBotsConfirm(
+                'tools/hampel-knownbots-purge',
+                \XF::phrase('hampel_knownbots_purge'),
+                \XF::phrase('hampel_knownbots_purge_confirm', ['days' => $days])
+            );
+        }
+
         $rows = self::getAgentRepo()->purgeUserAgents($days);
 
         return $this->message(\XF::phrase('hampel_knownbots_deleted', compact('rows', 'days')));
     }
 
     /**
-     * @return \XF\Mvc\Reply\Message
+     * @return \XF\Mvc\Reply\Message|\XF\Mvc\Reply\View
      */
     public function actionHampelKnownBotsClear()
     {
+        $this->setSectionContext('hampelKnownBotsNew');
         $this->assertAdminPermission('knownbots');
+
+        if (!$this->isPost())
+        {
+            return $this->hampelKnownBotsConfirm(
+                'tools/hampel-knownbots-clear',
+                \XF::phrase('hampel_knownbots_clear'),
+                \XF::phrase('hampel_knownbots_clear_confirm')
+            );
+        }
 
         $rows = self::getAgentRepo()->clearAllUserAgents();
 

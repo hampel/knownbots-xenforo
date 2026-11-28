@@ -1,0 +1,10 @@
+<xf:title>{$title}</xf:title>
+
+<xf:form action="{{ link($confirmRoute) }}" class="block">
+	<div class="block-container">
+		<div class="block-body">
+			<xf:inforow rowtype="confirm">{$message}</xf:inforow>
+		</div>
+		<xf:submitrow submit="{$title}" rowtype="simple" />
+	</div>
+</xf:form>

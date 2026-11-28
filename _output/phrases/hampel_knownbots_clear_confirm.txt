@@ -1,0 +1,1 @@
+Delete every stored user agent? This cannot be undone.

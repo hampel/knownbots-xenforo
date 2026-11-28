@@ -16,7 +16,7 @@ alias forward on 2.3 while the 2.3 names do not exist on 2.2.
 |---|---|
 | `XF\Data\Robot` | the whole of detection: `userAgentMatchesRobot()`, `getRobotUserAgents()`, `getRobotList()` |
 | `XF\Repository\SessionActivity` | `getOnlineCounts()` — adds a `robots` count to the online figures |
-| `XF\Admin\Controller\Tools` | the four admin tools (list, detect, new, generate-md) |
+| `XF\Admin\Controller\Tools` | the admin tools: four pages (list, detect, new, generate-md) and four actions (fetch, send, purge, clear) that ask before they change anything and act only on the form's `POST` |
 | `XF\Admin\Controller\Option` | the two-step API setup flow behind the custom option template |
 
 **Code event listener** (1) — `app_setup` → `Listener::appSetup`, registering three
@@ -222,6 +222,12 @@ robot count appears only with "show robot statistics" enabled, is covered by
 `WidgetRobotStatsTest`. What it cannot settle is the rendered page around them — navigation,
 header and footer come from XenForo's own app classes rather than from these templates — so
 after a XenForo upgrade, still look at Members Online and Online Statistics in a browser.
+
+**The four confirmation pages in a browser.** `AdminToolsTest` covers each tool asking on an
+opened link, acting on the `POST`, refusing a `POST` without a CSRF token, and the form rendering
+with its token. What it cannot settle is the page itself: open Fetch from the bot list, and Send,
+Purge and Clear from the stored user agents page, check each shows its question with one button,
+and that the button does the work and shows the same result message as before.
 
 **The API setup flow against a real licence.** Its shape is covered by `AdminApiSetupTest` with
 the API mocked: the guard that stops another option being driven through it, each branch of the

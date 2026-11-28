@@ -101,6 +101,12 @@
         "version_string": "5.0.0 Beta 2",
         "hash": "fe9b2706296c60edf3a13552ddb59c89"
     },
+    "hampel_knownbots_clear_confirm.txt": {
+        "global_cache": false,
+        "version_id": 6030311,
+        "version_string": "6.3.3a1",
+        "hash": "ab12f7c3ed1b1fb3661d85ba3adcc081"
+    },
     "hampel_knownbots_cleared.txt": {
         "global_cache": false,
         "version_id": 5000032,
@@ -148,6 +154,12 @@
         "version_id": 5000032,
         "version_string": "5.0.0 Beta 2",
         "hash": "5593d0bf26949327367a4294d0d5432c"
+    },
+    "hampel_knownbots_fetch_confirm.txt": {
+        "global_cache": false,
+        "version_id": 6030311,
+        "version_string": "6.3.3a1",
+        "hash": "5697b88d85a2480f57f69ac37bd746b3"
     },
     "hampel_knownbots_ignored.txt": {
         "global_cache": false,
@@ -209,6 +221,12 @@
         "version_string": "5.0.0 Beta 2",
         "hash": "3f3c24447ed46bbc9d040e4d6e0898ee"
     },
+    "hampel_knownbots_purge_confirm.txt": {
+        "global_cache": false,
+        "version_id": 6030311,
+        "version_string": "6.3.3a1",
+        "hash": "532deb0b1c72b176661aed984d326e25"
+    },
     "hampel_knownbots_purge_disabled.txt": {
         "global_cache": false,
         "version_id": 6010311,
@@ -232,6 +250,12 @@
         "version_id": 6000070,
         "version_string": "6.0.0",
         "hash": "5f9e784c4d8016a2ea62255e0db07f70"
+    },
+    "hampel_knownbots_send_confirm.txt": {
+        "global_cache": false,
+        "version_id": 6030311,
+        "version_string": "6.3.3a1",
+        "hash": "039a9e18f25dd2cb2fe0353498e43839"
     },
     "hampel_knownbots_sending_api_failed.txt": {
         "global_cache": false,
