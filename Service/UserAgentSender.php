@@ -1,7 +1,7 @@
 <?php namespace Hampel\KnownBots\Service;
 
+use Hampel\KnownBots\Api\Failures;
 use Hampel\KnownBots\Exception\KnownBotsException;
-use Hampel\KnownBots\Exception\ServerException;
 use Hampel\KnownBots\Exception\UnauthorizedException;
 use Hampel\KnownBots\SubContainer\Api;
 use Hampel\KnownBots\SubContainer\Log;
@@ -116,16 +116,18 @@ class UserAgentSender extends AbstractService
     {
         $this->error = $e->getMessage();
 
-        if ($e instanceof ServerException)
+        // a failure that may pass - the API down, the host unreachable - is a warning and the next
+        // run tries again, as in the fetch cron: an outage would otherwise write the error log on
+        // every forum at every run. Once sending has failed for three days it is not passing
+        $failures = $this->app['knownbots.cache']->failures();
+        if ($e instanceof KnownBotsException && !$failures->shouldReport($e, Failures::SEND))
         {
-            // a 5xx is the API down or overloaded, which passes, and the next run tries again.
-            // So it is a warning, as in the fetch cron, and not a server error log entry, which
-            // an outage would otherwise write on every forum at every run
-            $this->getLogger()->warning('Sending user agents: the API was unavailable', ['exception' => $e]);
+            $this->getLogger()->warning('Sending user agents: the API could not be reached, the next run tries again', ['exception' => $e]);
             return false;
         }
 
-        \XF::logException($e, false, 'Known Bots: ');
+        $note = $e instanceof KnownBotsException ? $failures->note($e, Failures::SEND) : '';
+        \XF::logException($e, false, 'Known Bots: ' . $note);
         $this->getLogger()->error('Sending user agents failed', ['exception' => $e]);
         return false;
     }

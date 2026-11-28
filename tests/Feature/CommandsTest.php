@@ -1,5 +1,7 @@
 <?php namespace Tests\Feature;
 
+use Hampel\KnownBots\Api\Failures;
+use Hampel\KnownBots\Cache\SimpleCache;
 use Hampel\KnownBots\Cli\Command\Config;
 use Hampel\KnownBots\Cli\Command\Validate;
 use Hampel\KnownBots\SubContainer\Api;
@@ -26,6 +28,9 @@ class CommandsTest extends TestCase
 
     /** @var int */
     private $built;
+
+    /** @var Failures|null the failure record mockCache() hands out, over a faked simple cache */
+    private $failures;
 
     protected function setUp() : void
     {
@@ -248,7 +253,7 @@ class CommandsTest extends TestCase
         [$code, $output] = $this->invoke(new Validate());
 
         $this->assertSame(0, $code);
-        $this->assertMatchesRegularExpression('/\[warn\] API token check +the API was unavailable, so the token could not be checked: 503 Service Unavailable/', $output);
+        $this->assertMatchesRegularExpression('/\[warn\] API token check +the API could not be reached, so the token could not be checked: 503 Service Unavailable/', $output);
         $this->assertStringNotContainsString('--revalidate', $output);
     }
 
@@ -303,6 +308,35 @@ class CommandsTest extends TestCase
         $this->assertSame(0, $code, 'a warning is not a failure');
         $this->assertSame(2, $strict, '--strict is what a monitor passes to hear about one');
         $this->assertMatchesRegularExpression('/\[warn\] cache is current +the code cache was built from a different payload/', $output);
+    }
+
+    public function test_a_fetch_failure_that_may_still_pass_warns() : void
+    {
+        $this->failures = new Failures(new SimpleCache($this->fakesSimpleCache()->getSet('Hampel/KnownBots')));
+        $this->failures->failed(Failures::FETCH);
+        $this->mockApi();
+        $this->mockCache();
+
+        [$code, $output] = $this->invoke(new Validate(), ['--unattended' => true]);
+
+        $this->assertSame(0, $code);
+        $this->assertMatchesRegularExpression('/\[warn\] fetch contact +failing since .* - the next run tries again/', $output);
+        $this->assertMatchesRegularExpression('/\[ ok \] send contact +no failure since the last contact/', $output);
+    }
+
+    public function test_a_send_failure_that_has_lasted_three_days_fails() : void
+    {
+        $this->failures = new Failures(new SimpleCache($this->fakesSimpleCache()->getSet('Hampel/KnownBots')));
+        $this->setTestTime(\XF::$time - 3 * 86400);
+        $this->failures->failed(Failures::SEND);
+        $this->setTestTime(\XF::$time + 3 * 86400);
+        $this->mockApi();
+        $this->mockCache();
+
+        [$code, $output] = $this->invoke(new Validate(), ['--unattended' => true]);
+
+        $this->assertSame(1, $code);
+        $this->assertMatchesRegularExpression('/\[fail\] send contact +no successful contact with the API for 3 days/', $output);
     }
 
     public function test_definitions_that_have_stopped_arriving_warn() : void
@@ -519,8 +553,11 @@ class CommandsTest extends TestCase
         $data = $this->cacheData;
         $last = $lastChecked === null ? $this->built : $lastChecked;
 
-        $this->mock('knownbots.cache', Cache::class, function ($mock) use ($data, $last)
+        $failures = $this->failures ?? new Failures(new SimpleCache($this->fakesSimpleCache()->getSet('Hampel/KnownBots')));
+
+        $this->mock('knownbots.cache', Cache::class, function ($mock) use ($data, $last, $failures)
         {
+            $mock->shouldReceive('failures')->andReturn($failures);
             $mock->shouldReceive('loadBotData')->andReturnUsing(function ($key) use ($data)
             {
                 return $data[$key] ?? null;

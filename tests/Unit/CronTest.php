@@ -1,8 +1,10 @@
 <?php namespace Tests\Unit;
 
+use Hampel\KnownBots\Api\Failures;
 use Hampel\KnownBots\Cron\FetchBots;
 use Hampel\KnownBots\Cron\SendAgents;
 use Hampel\KnownBots\Exception\CustomerException;
+use Hampel\KnownBots\Exception\RequestException;
 use Hampel\KnownBots\Exception\ServerException;
 use Hampel\KnownBots\SubContainer\Api;
 use Hampel\KnownBots\SubContainer\Log;
@@ -20,6 +22,7 @@ class CronTest extends TestCase
         parent::setUp();
 
         $this->fakesErrors();
+        $this->fakesSimpleCache();
         $this->mock('knownbots.log', Log::class, function ($mock)
         {
             $mock->shouldIgnoreMissing();
@@ -61,6 +64,36 @@ class CronTest extends TestCase
 
         // a 5xx is transient: logged to the add-on's own log, but not to XenForo's error log
         $this->assertNoExceptionsLogged();
+    }
+
+    public function test_an_unreachable_host_is_a_warning_while_it_may_still_pass() : void
+    {
+        $this->setOption('knownbotsFetchNewBots', true);
+        $this->mock('knownbots.api', Api::class, function ($mock)
+        {
+            $mock->expects('fetchBots')->once()->andThrow(new RequestException('fetching bots', 'cURL error 7: Connection refused'));
+        });
+
+        FetchBots::fetchBots();
+
+        $this->assertNoExceptionsLogged();
+    }
+
+    public function test_a_transient_failure_reaches_the_error_log_once_fetching_has_failed_for_three_days() : void
+    {
+        $this->setTestTime(1800000000);
+        $this->failureRecord()->failed(Failures::FETCH);
+        $this->setTestTime(1800000000 + 3 * 86400);
+
+        $this->setOption('knownbotsFetchNewBots', true);
+        $this->mock('knownbots.api', Api::class, function ($mock)
+        {
+            $mock->expects('fetchBots')->once()->andThrow(new ServerException('fetching bots', 'service unavailable', 503));
+        });
+
+        FetchBots::fetchBots();
+
+        $this->assertExceptionLogged(ServerException::class, 1);
     }
 
     public function test_any_other_api_failure_reaches_the_error_log() : void
@@ -183,5 +216,10 @@ class CronTest extends TestCase
     {
         $this->setOption('knownbotsSendUserAgents', ['enabled' => false, 'validation_token' => '', 'api_token' => '']);
         $this->setOption('knownbotsEmailUserAgents', ['enabled' => true, 'email' => 'admin@example.com']);
+    }
+
+    private function failureRecord() : Failures
+    {
+        return $this->app()->container('knownbots.cache')->failures();
     }
 }

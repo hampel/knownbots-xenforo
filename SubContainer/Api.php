@@ -1,6 +1,8 @@
 <?php namespace Hampel\KnownBots\SubContainer;
 
+use Hampel\KnownBots\Api\Failures;
 use Hampel\KnownBots\Api\KnownBots;
+use Hampel\KnownBots\Exception\KnownBotsException;
 use Hampel\KnownBots\Option\SendUserAgents;
 use Hampel\KnownBots\Option\StoreUserAgents;
 use Hampel\KnownBots\XF\Data\Robot;
@@ -111,7 +113,10 @@ class Api extends AbstractSubContainer
         $log = $this->getLogger();
         $lastChecked = $this->getCache()->getLastChecked();
 
-        $bots = $this->api()->fetch($lastChecked, $force);
+        $bots = $this->contacting(Failures::FETCH, function () use ($lastChecked, $force)
+        {
+            return $this->api()->fetch($lastChecked, $force);
+        });
 
         if ($bots === false)
         {
@@ -180,7 +185,40 @@ class Api extends AbstractSubContainer
      */
     public function sendUserAgents($api_token, array $agents)
     {
-        return $this->api()->sendUserAgents($api_token, $agents);
+        return $this->contacting(Failures::SEND, function () use ($api_token, $agents)
+        {
+            return $this->api()->sendUserAgents($api_token, $agents);
+        });
+    }
+
+    /**
+     * Runs one call to the API and records the outcome against its path, so that a failure which
+     * may pass can be told from one that is lasting. Any answer counts as contact, a 304 included;
+     * what the answer contained is the caller's to judge.
+     *
+     * @template T
+     * @param string $path Failures::FETCH or Failures::SEND
+     * @param callable(): T $call
+     *
+     * @return T
+     */
+    protected function contacting($path, callable $call)
+    {
+        $failures = $this->getCache()->failures();
+
+        try
+        {
+            $result = $call();
+        }
+        catch (KnownBotsException $e)
+        {
+            $failures->failed($path);
+            throw $e;
+        }
+
+        $failures->succeeded($path);
+
+        return $result;
     }
 
     /**

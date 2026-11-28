@@ -1,7 +1,6 @@
 <?php namespace Hampel\KnownBots\Service;
 
 use Hampel\KnownBots\Exception\KnownBotsException;
-use Hampel\KnownBots\Exception\ServerException;
 use Hampel\KnownBots\Exception\UnauthorizedException;
 use Hampel\KnownBots\SubContainer\Api;
 use Hampel\KnownBots\SubContainer\Log;
@@ -135,14 +134,14 @@ class ApiTokenChecker extends AbstractService
     {
         $this->error = $e->getMessage();
 
-        if ($e instanceof ServerException)
+        if ($e instanceof KnownBotsException && $e->isTransient())
         {
             $this->unavailable = true;
 
-            // a 5xx is the API down or overloaded, which passes, and the next run tries again.
-            // So it is a warning, as in the fetch cron, and not a server error log entry, which
-            // an outage would otherwise write on every forum at every run
-            $this->getLogger()->warning('Checking API token: the API was unavailable', ['exception' => $e]);
+            // the API down or the host unreachable says nothing about the token, and may pass.
+            // A check is run by someone who reads its answer, so it never writes the error log for
+            // one: a send that keeps failing does that, through Failures::SEND
+            $this->getLogger()->warning('Checking API token: the API could not be reached', ['exception' => $e]);
             return false;
         }
 

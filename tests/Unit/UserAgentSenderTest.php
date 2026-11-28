@@ -1,6 +1,8 @@
 <?php namespace Tests\Unit;
 
+use Hampel\KnownBots\Api\Failures;
 use Hampel\KnownBots\Exception\CustomerException;
+use Hampel\KnownBots\Exception\RequestException;
 use Hampel\KnownBots\Exception\ServerException;
 use Hampel\KnownBots\Exception\UnauthorizedException;
 use Hampel\KnownBots\SubContainer\Api;
@@ -24,6 +26,7 @@ class UserAgentSenderTest extends TestCase
         parent::setUp();
 
         $this->fakesErrors();
+        $this->fakesSimpleCache();
 
         $this->mock('knownbots.log', Log::class, function ($mock)
         {
@@ -109,6 +112,27 @@ class UserAgentSenderTest extends TestCase
 
         $this->assertFalse($this->sender()->sendUserAgents());
         $this->assertNoExceptionsLogged();
+    }
+
+    public function test_an_unreachable_host_fails_the_send_without_writing_the_error_log() : void
+    {
+        $this->api->expects('sendUserAgents')->once()->andThrow(new RequestException('sending user agents', 'cURL error 28: Operation timed out'));
+        $this->api->expects('validate')->never();
+
+        $this->assertFalse($this->sender()->sendUserAgents());
+        $this->assertNoExceptionsLogged();
+    }
+
+    public function test_an_outage_reaches_the_error_log_once_sending_has_failed_for_three_days() : void
+    {
+        $this->setTestTime(1800000000);
+        $this->app()->container('knownbots.cache')->failures()->failed(Failures::SEND);
+        $this->setTestTime(1800000000 + 3 * 86400);
+
+        $this->api->expects('sendUserAgents')->once()->andThrow(new ServerException('sending user agents', 'Service Unavailable', 503));
+
+        $this->assertFalse($this->sender()->sendUserAgents());
+        $this->assertExceptionLogged(ServerException::class, 1);
     }
 
     // ------------------------------------------------------------------

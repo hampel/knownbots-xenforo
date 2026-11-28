@@ -1,5 +1,7 @@
 <?php namespace Tests\Feature;
 
+use Hampel\KnownBots\Api\Failures;
+use Hampel\KnownBots\Cache\SimpleCache;
 use Hampel\KnownBots\Cli\Command\CheckApiToken;
 use Hampel\KnownBots\Cli\Command\FetchBots;
 use Hampel\KnownBots\Cli\Command\TestBots;
@@ -24,7 +26,12 @@ class ConsoleCommandTest extends TestCase
     {
         parent::setUp();
 
-        $this->cache = $this->mock('knownbots.cache', Cache::class);
+        // the fetch command asks the failure record whether to report; a fresh one has no failure
+        $failures = new Failures(new SimpleCache($this->fakesSimpleCache()->getSet('Hampel/KnownBots')));
+        $this->cache = $this->mock('knownbots.cache', Cache::class, function ($mock) use ($failures)
+        {
+            $mock->allows('failures')->andReturns($failures);
+        });
         $this->mock('knownbots.log', Log::class, function ($mock)
         {
             $mock->shouldIgnoreMissing();

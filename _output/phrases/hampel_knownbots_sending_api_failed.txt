@@ -1,1 +1,1 @@
-Sending user agents via API failed. If the KnownBots API was unavailable they stay unsent and go on the next run; otherwise the server error log has the details.
+Sending user agents via API failed. If the KnownBots API could not be reached they stay unsent and go on the next run, and the server error log has it once that has lasted three days; otherwise the server error log has the details.

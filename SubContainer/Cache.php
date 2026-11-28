@@ -1,5 +1,6 @@
 <?php namespace Hampel\KnownBots\SubContainer;
 
+use Hampel\KnownBots\Api\Failures;
 use Hampel\KnownBots\Cache\CodeCache;
 use Hampel\KnownBots\Cache\SimpleCache;
 use XF\SubContainer\AbstractSubContainer;
@@ -79,6 +80,16 @@ class Cache extends AbstractSubContainer
     protected function codeCache()
     {
         return $this->container['code.cache'];
+    }
+
+    /**
+     * When each path to the API started failing, kept beside last-checked.
+     *
+     * @return Failures
+     */
+    public function failures()
+    {
+        return new Failures($this->simpleCache());
     }
 
     /**

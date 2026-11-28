@@ -1,6 +1,7 @@
 <?php namespace Tests\Unit;
 
 use Hampel\KnownBots\Exception\CustomerException;
+use Hampel\KnownBots\Exception\RequestException;
 use Hampel\KnownBots\Exception\ServerException;
 use Hampel\KnownBots\Exception\UnauthorizedException;
 use Hampel\KnownBots\SubContainer\Api;
@@ -21,6 +22,7 @@ class ApiTokenCheckerTest extends TestCase
         parent::setUp();
 
         $this->fakesErrors();
+        $this->fakesSimpleCache();
 
         $this->mock('knownbots.log', Log::class, function ($mock)
         {
@@ -75,6 +77,18 @@ class ApiTokenCheckerTest extends TestCase
 
         $this->assertFalse($checker->checkToken(true));
         $this->assertNotEmpty($checker->getError());
+        $this->assertNoExceptionsLogged();
+    }
+
+    public function test_an_unreachable_host_is_reported_as_unavailable_not_as_a_refusal() : void
+    {
+        $this->api->expects('checkApiToken')->once()->andThrow(new RequestException('checking API token', 'cURL error 6: Could not resolve host: api.knownbots.test'));
+        $this->api->expects('validate')->never();
+
+        $checker = $this->checker();
+
+        $this->assertFalse($checker->checkToken(true));
+        $this->assertTrue($checker->apiWasUnavailable());
         $this->assertNoExceptionsLogged();
     }
 

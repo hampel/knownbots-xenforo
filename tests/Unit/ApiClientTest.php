@@ -6,6 +6,7 @@ use GuzzleHttp\Psr7\Response;
 use Hampel\KnownBots\Api\KnownBots;
 use Hampel\KnownBots\Exception\CustomerException;
 use Hampel\KnownBots\Exception\RequestException;
+use Hampel\KnownBots\Exception\ResponseException;
 use Hampel\KnownBots\Exception\ServerException;
 use Hampel\KnownBots\Exception\UnauthorizedException;
 use Hampel\KnownBots\SubContainer\Log;
@@ -83,6 +84,31 @@ class ApiClientTest extends TestCase
         ]);
 
         $this->assertSame(RequestException::class, $this->thrownBy(fn() => $this->client()->fetch(0, true)));
+    }
+
+    public function test_fetch_raises_a_response_exception_when_a_200_is_not_json() : void
+    {
+        // a proxy or captive page answering for the API: until 6.3.3 this read as "no updates",
+        // every day, for ever
+        $this->fakesHttpByUrl(['*' => new Response(200, [], '<html><body>Please log in</body></html>')]);
+
+        $this->assertSame(ResponseException::class, $this->thrownBy(fn() => $this->client()->fetch(0, true)));
+    }
+
+    public function test_fetch_raises_a_response_exception_on_an_empty_200() : void
+    {
+        $this->fakesHttpByUrl(['*' => new Response(200, [], '')]);
+
+        $this->assertSame(ResponseException::class, $this->thrownBy(fn() => $this->client()->fetch(0, true)));
+    }
+
+    public function test_the_other_calls_raise_a_response_exception_when_a_200_is_not_json() : void
+    {
+        $this->fakesHttpByUrl(['*' => new Response(200, [], '<html></html>')]);
+
+        $this->assertSame(ResponseException::class, $this->thrownBy(fn() => $this->client()->validate('t', 'd')));
+        $this->assertSame(ResponseException::class, $this->thrownBy(fn() => $this->client()->checkApiToken('t')));
+        $this->assertSame(ResponseException::class, $this->thrownBy(fn() => $this->client()->sendUserAgents('t', ['A/1.0'])));
     }
 
     // validate() -------------------------------------------------------

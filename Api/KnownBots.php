@@ -2,6 +2,7 @@
 
 use Hampel\KnownBots\Exception\CustomerException;
 use Hampel\KnownBots\Exception\RequestException;
+use Hampel\KnownBots\Exception\ResponseException;
 use Hampel\KnownBots\Exception\ServerException;
 use Hampel\KnownBots\Exception\UnauthorizedException;
 use Hampel\KnownBots\SubContainer\Log;
@@ -101,7 +102,7 @@ class KnownBots
                 throw new RequestException('fetching bots', 'the downloaded payload could not be read');
             }
 
-            return json_decode($contents, true);
+            return $this->decode('fetching bots', $contents);
         }
         elseif ($status == 304)
         {
@@ -165,7 +166,7 @@ class KnownBots
         {
             // we're all good
 
-            $body = \GuzzleHttp\Utils::jsonDecode($response->getBody()->getContents(), true);
+            $body = $this->decode('validating license token', $response->getBody()->getContents());
 
             return is_array($body) ? ($body['token'] ?? '') : '';
         }
@@ -223,7 +224,7 @@ class KnownBots
         if ($status == 200)
         {
             // we're all good
-            return \GuzzleHttp\Utils::jsonDecode($response->getBody()->getContents(), true);
+            return $this->decode('checking API token', $response->getBody()->getContents());
         }
         elseif ($status >= 500)
         {
@@ -299,7 +300,7 @@ class KnownBots
         if ($status == 200)
         {
             // we're all good
-            return \GuzzleHttp\Utils::jsonDecode($response->getBody()->getContents(), true);
+            return $this->decode('sending user agents', $response->getBody()->getContents());
         }
         elseif ($status >= 500)
         {
@@ -316,6 +317,29 @@ class KnownBots
             // some other more serious error - will log it and create error message for XF logs
             throw new CustomerException('sending user agents', $reason, $status);
         }
+    }
+
+    /**
+     * A 200 whose body is not JSON is something answering in the API's place - a proxy, a captive
+     * portal, a firewall page. It is an error, never an empty answer: read as one, fetching
+     * reported "no updates" every day and nothing said otherwise.
+     *
+     * @param string $action
+     * @param string $contents
+     *
+     * @return mixed the decoded body
+     */
+    protected function decode($action, $contents)
+    {
+        $decoded = json_decode($contents, true);
+
+        if (json_last_error() !== JSON_ERROR_NONE)
+        {
+            // the body is not quoted: it is whatever answered, and may be a login page
+            throw new ResponseException($action, 'the response was not JSON (' . json_last_error_msg() . ')');
+        }
+
+        return $decoded;
     }
 
     /**

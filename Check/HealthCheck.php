@@ -1,5 +1,6 @@
 <?php namespace Hampel\KnownBots\Check;
 
+use Hampel\KnownBots\Api\Failures;
 use Hampel\KnownBots\Cli\Command\Config;
 use Hampel\KnownBots\Option\EmailUserAgents;
 use Hampel\KnownBots\Option\FetchNewBots;
@@ -130,6 +131,11 @@ class HealthCheck
 			{
 				return "{$count} {$key}";
 			}, array_keys($counts), $counts))];
+		}
+
+		foreach ([Failures::FETCH => 'fetch contact', Failures::SEND => 'send contact'] AS $path => $label)
+		{
+			$rows[] = $this->contact($path, $label);
 		}
 
 		// updateBots() sets last-checked to the payload's own build time as it rebuilds the cache,
@@ -398,7 +404,7 @@ class HealthCheck
 		{
 			// a server error says nothing about the token or this forum, and revalidating would
 			// not help: the next check, or the next send, finds out
-			$rows = [[self::WARN, 'API token check', 'the API was unavailable, so the token could not be checked: ' . $error]];
+			$rows = [[self::WARN, 'API token check', 'the API could not be reached, so the token could not be checked: ' . $error]];
 		}
 		else
 		{
@@ -422,6 +428,35 @@ class HealthCheck
 		}
 
 		return $rows;
+	}
+
+	/**
+	 * Whether a path to the API has been failing, as the crons and commands recorded it - read
+	 * from the cache, so nothing is sent. A failure that may pass warns while it still might, and
+	 * fails once it has lasted Failures::GRACE_DAYS, when the server error log has it too.
+	 *
+	 * @param string $path Failures::FETCH or Failures::SEND
+	 * @param string $label
+	 *
+	 * @return array{string, string, string}
+	 */
+	protected function contact($path, $label)
+	{
+		$failures = $this->getCache()->failures();
+		$since = $failures->since($path);
+
+		if ($since === null)
+		{
+			return [self::OK, $label, 'no failure since the last contact with the API'];
+		}
+
+		if ($failures->isPersistent($path))
+		{
+			return [self::FAIL, $label, "no successful contact with the API for {$failures->days($path)} days, since "
+				. $this->time($since) . ' - see the server error log'];
+		}
+
+		return [self::WARN, $label, 'failing since ' . $this->time($since) . ' - the next run tries again'];
 	}
 
 	/**

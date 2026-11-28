@@ -1,6 +1,8 @@
 <?php namespace Tests\Unit;
 
+use Hampel\KnownBots\Api\Failures;
 use Hampel\KnownBots\Api\KnownBots;
+use Hampel\KnownBots\Cache\SimpleCache;
 use Hampel\KnownBots\SubContainer\Cache;
 use Hampel\KnownBots\SubContainer\Log;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -25,9 +27,11 @@ class FetchBotsTest extends TestCase
         // strict mocks: anything past the validity check - storing the payload, rebuilding the
         // cache - calls a method nothing here expects, and fails the test instead of writing
         $this->mockFs('internal-data');
-        $this->mock('knownbots.cache', Cache::class, function ($mock)
+        $failures = new Failures(new SimpleCache($this->fakesSimpleCache()->getSet('Hampel/KnownBots')));
+        $this->mock('knownbots.cache', Cache::class, function ($mock) use ($failures)
         {
             $mock->allows('getLastChecked')->andReturns(0);
+            $mock->allows('failures')->andReturns($failures);
         });
 
         $this->log = $this->mock('knownbots.log', Log::class, function ($mock)

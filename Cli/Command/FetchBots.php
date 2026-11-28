@@ -1,7 +1,7 @@
 <?php namespace Hampel\KnownBots\Cli\Command;
 
+use Hampel\KnownBots\Api\Failures;
 use Hampel\KnownBots\Exception\KnownBotsException;
-use Hampel\KnownBots\Exception\ServerException;
 use Hampel\KnownBots\SubContainer\Api;
 use Hampel\KnownBots\SubContainer\Log;
 use Symfony\Component\Console\Input\InputInterface;
@@ -36,15 +36,16 @@ class FetchBots extends AbstractCommand
         }
         catch (KnownBotsException $e)
         {
-            // a 5xx passes and the next run tries again, so it is a warning, as in the fetch cron,
-            // not a server error log entry on every run of a system cron while the API is down
-            if ($e instanceof ServerException)
+            // as in the fetch cron: a failure that may pass is a warning, not a server error log
+            // entry on every run of a system cron while it lasts - until it has lasted three days
+            $failures = \XF::app()->container('knownbots.cache')->failures();
+            if ($failures->shouldReport($e, Failures::FETCH))
             {
-                $this->getLog()->warning('Fetch new bots: the API was unavailable', ['exception' => $e]);
+                \XF::logException($e, false, 'Known Bots: ' . $failures->note($e, Failures::FETCH));
             }
             else
             {
-                \XF::logException($e, false, 'Known Bots: ');
+                $this->getLog()->warning('Fetch new bots: the API could not be reached, the next run tries again', ['exception' => $e]);
             }
 
             $output->writeln($e->getMessage());
