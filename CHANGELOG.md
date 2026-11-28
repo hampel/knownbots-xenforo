@@ -1,6 +1,11 @@
 CHANGELOG
 =========
 
+6.3.3 (YYYY-MM-DD)
+------------------
+
+* bugfix: the "Fetch new bots", "Send user agents", "Purge old user agents" and "Clear all user agents" buttons in the admin control panel acted as soon as they were clicked, with no confirmation and without XenForo's protection against a request made from another site. Each now shows a confirmation page first, and only confirming it does the work
+
 6.3.2 (2026-11-20)
 ------------------
 
