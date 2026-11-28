@@ -5,6 +5,7 @@ CHANGELOG
 ------------------
 
 * bugfix: the "Fetch new bots", "Send user agents", "Purge old user agents" and "Clear all user agents" buttons in the admin control panel acted as soon as they were clicked, with no confirmation and without XenForo's protection against a request made from another site. Each now shows a confirmation page first, and only confirming it does the work
+* bugfix: "Clear all user agents" always reported that it had cleared 0 user agents, whatever the number removed. It now reports how many there were
 
 6.3.2 (2026-11-20)
 ------------------
