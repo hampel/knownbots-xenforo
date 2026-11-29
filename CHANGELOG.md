@@ -1,12 +1,12 @@
 CHANGELOG
 =========
 
-6.3.3 (YYYY-MM-DD)
+6.3.3 (2026-11-29)
 ------------------
 
+* a failure to reach the KnownBots API that can pass by itself - the API down, or the forum's server unable to connect to it, time out or look it up - is now logged as a warning and retried on the next run, and is written to the server error log only once fetching or sending has failed for three days in a row. A failure that cannot pass by itself, such as the API refusing the request or a certificate problem, is still written there at once. `known-bots:validate` shows how long each has been failing
 * bugfix: the "Fetch new bots", "Send user agents", "Purge old user agents" and "Clear all user agents" buttons in the admin control panel acted as soon as they were clicked, with no confirmation and without XenForo's protection against a request made from another site. Each now shows a confirmation page first, and only confirming it does the work
 * bugfix: "Clear all user agents" always reported that it had cleared 0 user agents, whatever the number removed. It now reports how many there were
-* a failure to reach the KnownBots API that can pass by itself - the API down, or the forum's server unable to connect to it, time out or look it up - is now logged as a warning and retried on the next run, and is written to the server error log only once fetching or sending has failed for three days in a row. A failure that cannot pass by itself, such as the API refusing the request or a certificate problem, is still written there at once. `known-bots:validate` shows how long each has been failing
 * bugfix: when something other than the KnownBots API answered in its place - a proxy, a captive portal or a firewall page - fetching new bots reported that no updates were available, every time, and nothing was logged. It is now written to the server error log, as it is when sending user agents or checking the API token, which until now failed with an unexplained error
 
 6.3.2 (2026-11-20)
