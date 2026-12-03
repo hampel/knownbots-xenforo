@@ -257,6 +257,43 @@ class CommandsTest extends TestCase
         $this->assertStringNotContainsString('--revalidate', $output);
     }
 
+    /**
+     * The check compares the newest xf_error_log row before and after it, so these three write to
+     * the forum's real log rather than the error fake; the transaction removes the rows.
+     */
+    public function test_an_accepted_token_with_nothing_logged_reports_a_clean_error_log() : void
+    {
+        $this->usesRealErrorLog();
+        $this->apiTokenCheckThatLogs('forum.example.test', null);
+
+        [$code, $output] = $this->invoke(new Validate());
+
+        $this->assertSame(0, $code);
+        $this->assertMatchesRegularExpression('/\[ ok \] server error log +nothing logged during the check/', $output);
+    }
+
+    public function test_an_accepted_token_that_logged_an_error_fails_and_names_it() : void
+    {
+        $this->usesRealErrorLog();
+        $this->apiTokenCheckThatLogs('forum.example.test', "Known Bots: probe error\nsecond line");
+
+        [$code, $output] = $this->invoke(new Validate());
+
+        $this->assertSame(1, $code);
+        $this->assertMatchesRegularExpression('/\[fail\] server error log +1 new: Known Bots: probe error$/m', $output);
+    }
+
+    public function test_a_refused_token_accounts_for_what_it_logged() : void
+    {
+        $this->usesRealErrorLog();
+        $this->apiTokenCheckThatLogs(false, 'Known Bots: probe refusal');
+
+        [$code, $output] = $this->invoke(new Validate());
+
+        $this->assertSame(1, $code);
+        $this->assertMatchesRegularExpression('/\[    \] server error log +1 new, accounted for by the failure above/', $output);
+    }
+
     public function test_a_missing_payload_fails() : void
     {
         $this->mockFs('internal-data', function ($mock)
@@ -579,6 +616,34 @@ class CommandsTest extends TestCase
             $mock->shouldReceive('loadBots')->andReturn($payload);
             $mock->shouldReceive('getEndpoint')->andReturn('https://bots.example.test/api');
             $mock->shouldReceive('domain')->andReturn('https://forum.example.test/');
+        });
+    }
+
+    /**
+     * Sending on, and the token checker answering $domain after writing $error to the server
+     * error log, if one is given.
+     *
+     * @param string|false $domain
+     */
+    private function apiTokenCheckThatLogs($domain, ?string $error) : void
+    {
+        $this->setOption('knownbotsSendUserAgents', [
+            'enabled' => true, 'validation_token' => 'made-up-token', 'api_token' => 'made-up-api-token',
+        ]);
+        $this->mockService('Hampel\KnownBots:ApiTokenChecker', function ($mock) use ($domain, $error)
+        {
+            $mock->shouldIgnoreMissing();
+            $mock->expects('checkToken')->with(false)->once()->andReturnUsing(function () use ($domain, $error)
+            {
+                if ($error !== null)
+                {
+                    \XF::logError($error);
+                }
+
+                return $domain;
+            });
+            $mock->allows('apiWasUnavailable')->andReturns(false);
+            $mock->allows('getError')->andReturns('unauthorized');
         });
     }
 
